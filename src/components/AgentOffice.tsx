@@ -16,8 +16,8 @@ const ACTION_MS: Record<Action, number> = {
 };
 interface ActState { action: Action; until: number; key: number }
 
-const BODY: Record<string, string> = {
-  atlas: "#1E3A8A", memo: "#14B8A6", rocket: "#F97316", checky: "#22C55E",
+export const BODY: Record<string, string> = {
+  atlas: "#F5B83D", memo: "#14B8A6", rocket: "#F97316", checky: "#22C55E",
   pixel: "#8B5CF6", guido: "#3B82F6", mia: "#EC4899", scout: "#D97706",
   bolt: "#EAB308", compass: "#4F46E5",
   blueprint: "#2F5FAF", sentinel: "#1E3A8A", justice: "#57534E", echo: "#C2410C",
@@ -41,7 +41,7 @@ const FRONT_ROW = { y: 232, h: 156 };
 const BOT_SCALE = 0.74;
 const MAX_IN_ROOM = 4;
 
-const CSS = `
+export const OFFICE_CSS = `
 .hqo text{font-family:inherit}
 .hqo-type{animation:hqo-type .45s ease-in-out infinite alternate}
 @keyframes hqo-type{to{transform:translateY(-1.6px)}}
@@ -96,6 +96,8 @@ const CSS = `
 .hqo-wave{animation:hqo-wave .8s ease-in-out infinite alternate}
 @keyframes hqo-wave{from{transform:rotate(-30deg)}to{transform:rotate(-60deg)}}
 .hqo-agent{cursor:pointer}
+.hqo-blink-soft{animation:hqo-soft 1.6s ease-in-out infinite}
+@keyframes hqo-soft{50%{opacity:.6}}
 .hqo-agent:hover .hqo-head{filter:brightness(1.08)}
 `;
 
@@ -187,7 +189,7 @@ function Extras({ action, actKey }: { action: Action; actKey: number }) {
   return null;
 }
 
-function Robot({ agent, recent, action, actKey, dx, onPick }: {
+export function Robot({ agent, recent, action, actKey, dx, onPick }: {
   agent: AgentRow; recent: boolean; action: Action; actKey: number; dx: number; onPick: () => void;
 }) {
   const color = BODY[agent.avatar] ?? "#64748B";
@@ -287,7 +289,7 @@ export function useCenteredScroll() {
   return ref;
 }
 
-function useOfficeLife(agents: AgentRow[], isRecent: (a: AgentRow) => boolean) {
+export function useOfficeLife(agents: AgentRow[], isRecent: (a: AgentRow) => boolean) {
   const [acts, setActs] = useState<Record<string, ActState>>({});
   const ids = agents.map((a) => `${a.id}:${a.status}`).join(",");
   useEffect(() => {
@@ -378,7 +380,7 @@ function Room({ box, dept, extra }: { box: Box; dept: DepartmentRow; extra: numb
 }
 
 /** One desk per robot, drawn in the robot's local (unscaled) coordinates: nameplate shows the bot's fun name. */
-function MiniDesk({ agent, screen }: { agent: AgentRow; screen: string }) {
+export function MiniDesk({ agent, screen }: { agent: AgentRow; screen: string }) {
   return (
     <g>
       <rect x={-34} y={25} width={68} height={6} rx={2.5} fill="#C8A27A" />
@@ -444,8 +446,15 @@ interface Seat { agent: AgentRow; x: number; y: number; scale: number; boardX: n
  * ok = working (typing, coffee, whiteboard, chatting…), check = "?", broken = smoke + "!", idle = asleep,
  * finished work in the last 30 minutes = sparkle / celebration. Tap a robot to jump to its card.
  */
-export function AgentOffice({ departments, agents, lastRunOf }: {
+export interface RoomBadge { text: string; tone: "working" | "waiting" }
+export function AgentOffice({ departments, agents, lastRunOf, onPickAgent, badgeOf, bare = false }: {
   departments: DepartmentRow[]; agents: AgentRow[]; lastRunOf: (a: AgentRow) => number;
+  /** Tap a robot. Default: scroll to its card on the 團隊 page. */
+  onPickAgent?: (a: AgentRow) => void;
+  /** Real-data status chip drawn in a room (e.g. 等你批准 2). */
+  badgeOf?: (d: DepartmentRow) => RoomBadge | null;
+  /** No panel frame (when the office sits inside another section). */
+  bare?: boolean;
 }) {
   const hq = departments.find((d) => d.phase === "hq");
   const pre = departments.filter((d) => d.phase === "pre");
@@ -472,14 +481,14 @@ export function AgentOffice({ departments, agents, lastRunOf }: {
   const acts = useOfficeLife(seated.map((s) => s.agent), isRecent);
   const scroller = useCenteredScroll();
   if (rooms.length === 0) return null;
-  const pick = (id: string) => document.getElementById(`agent-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const pick = (a: AgentRow) => onPickAgent ? onPickAgent(a) : document.getElementById(`agent-${a.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   const screen = (a: AgentRow) => a.status === "broken" ? "#FCA5A5" : a.status === "idle" ? "#1E293B" : "#7DD3FC";
   const aisleY = BACK_ROW.y + BACK_ROW.h;
   const aisleH = FRONT_ROW.y - aisleY;
 
   return (
-    <section className="panel overflow-hidden p-0" aria-label="AI 團隊辦公室動畫">
-      <style>{CSS}</style>
+    <section className={bare ? "overflow-hidden rounded-xl" : "panel overflow-hidden p-0"} aria-label="AI 團隊辦公室動畫">
+      <style>{OFFICE_CSS}</style>
       <div ref={scroller} className="overflow-x-auto overscroll-x-contain">
       <svg className="hqo block h-auto w-full min-w-[900px]" viewBox={`0 0 ${W} ${H}`} role="img">
         <title>AI 團隊辦公室</title>
@@ -521,6 +530,17 @@ export function AgentOffice({ departments, agents, lastRunOf }: {
         {byRoom.map((r) => (
           <g key={r.dept.id}>
             <Room box={r.box} dept={r.dept} extra={r.extra} />
+            {(() => {
+              const b = badgeOf?.(r.dept);
+              if (!b) return null;
+              const bw = 12 + [...b.text].reduce((t, c) => t + (c.charCodeAt(0) > 255 ? 9 : 5.5), 0);
+              return (
+                <g transform={`translate(${r.box.x + 26},${r.box.y + 14})`} className={b.tone === "waiting" ? "hqo-blink-soft" : undefined}>
+                  <rect width={bw} height={15} rx={7.5} fill={b.tone === "waiting" ? "#F59E0B" : "#0EA5E9"} />
+                  <text x={bw / 2} y={11} textAnchor="middle" fontSize={9} fontWeight={700} fill="#FFFFFF">{b.text}</text>
+                </g>
+              );
+            })()}
             {r.seated.length === 0 && <EmptyDesk x={r.box.x + r.box.w / 2} y={r.box.y + 62} />}
             {r.manager && (
               // meeting table + sofa in the GM's office
@@ -539,7 +559,7 @@ export function AgentOffice({ departments, agents, lastRunOf }: {
               const dx = action === "board" ? (s.boardX - s.x) / s.scale : 0;
               return (
                 <g key={s.agent.id} transform={`translate(${s.x},${s.y}) scale(${s.scale})`}>
-                  <Robot agent={s.agent} recent={isRecent(s.agent)} action={action} actKey={st?.key ?? 0} dx={dx} onPick={() => pick(s.agent.id)} />
+                  <Robot agent={s.agent} recent={isRecent(s.agent)} action={action} actKey={st?.key ?? 0} dx={dx} onPick={() => pick(s.agent)} />
                   <MiniDesk agent={s.agent} screen={screen(s.agent)} />
                 </g>
               );

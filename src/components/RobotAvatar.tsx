@@ -5,15 +5,15 @@ const robots: Record<string, { bg: string; art: ReactNode }> = {
     bg: "#E8EDF9",
     art: (
       <>
-        <polygon points="-26,-30 -20,-52 -10,-34 0,-58 10,-34 20,-52 26,-30" fill="#F5B70A" />
-        <rect x="-44" y="-12" width="8" height="22" rx="3" fill="#F5B70A" />
-        <rect x="36" y="-12" width="8" height="22" rx="3" fill="#F5B70A" />
-        <rect x="-38" y="-32" width="76" height="66" rx="14" fill="#1E3A8A" />
-        <rect x="-28" y="-14" width="56" height="22" rx="11" fill="#0B1530" />
-        <circle cx="-12" cy="-3" r="5" fill="#F5B70A" />
-        <circle cx="12" cy="-3" r="5" fill="#F5B70A" />
-        <rect x="-12" y="16" width="24" height="5" rx="2.5" fill="#F5B70A" />
-        <polygon points="0,-28 2.5,-23 8,-23 3.5,-20 5,-15 0,-18 -5,-15 -3.5,-20 -8,-23 -2.5,-23" fill="#F5B70A" />
+        {/* Atlas (總經理): wide big-screen monitor head, no crown */}
+        <rect x="-6" y="30" width="12" height="10" rx="2" fill="#334155" />
+        <rect x="-54" y="-36" width="108" height="68" rx="10" fill="#F5B83D" />
+        <rect x="-47" y="-29" width="94" height="54" rx="6" fill="#0B1530" />
+        <rect x="-41" y="-23" width="20" height="3" rx="1.5" fill="#F5B83D" opacity=".55" />
+        <circle cx="-16" cy="-2" r="7" fill="#7DD3FC" />
+        <circle cx="16" cy="-2" r="7" fill="#7DD3FC" />
+        <path d="M-12,12 Q0,20 12,12" fill="none" stroke="#7DD3FC" strokeWidth="3.5" strokeLinecap="round" />
+        <rect x="30" y="-23" width="11" height="4" rx="2" fill="#22C55E" />
       </>
     ),
   },

@@ -6,7 +6,7 @@ import { useStore, type AgentRow, type AgentStatus, type DepartmentRow, type Esc
 import { requireSignedIn } from "@/lib/auth";
 import { DataError, DataSkeleton } from "@/components/DataState";
 import { RobotAvatar } from "@/components/RobotAvatar";
-import { AgentOffice, deskTitle } from "@/components/AgentOffice";
+import { deskTitle } from "@/components/AgentOffice";
 import { InteractiveOffice } from "@/components/InteractiveOffice";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -165,7 +165,6 @@ function EscalationPanel({ rules }: { rules: EscalationRule[] }) {
 function TeamPage() {
   const store = useStore();
   const [fixing, setFixing] = useState<AgentRow | null>(null);
-  const [classic, setClassic] = useState(false);
   if (store.error) return <DataError message={store.error} retry={store.retry} />;
   if (store.loading) return <DataSkeleton />;
   const agents = store.getAgents();
@@ -189,12 +188,7 @@ function TeamPage() {
           {deptCount} 個部門 · {staffed} 個已上班 · {agents.length} 個 skill / 自動化{counts.attention > 0 && ` · ${counts.attention} 個要看一下`}
         </p>
       </div>
-      {classic ? <AgentOffice departments={departments} agents={agents} lastRunOf={lastRun} /> : <InteractiveOffice runsFor={(id) => runsFor(id)} />}
-      <div className="flex justify-end">
-        <button type="button" onClick={() => setClassic((v) => !v)} className="text-xs text-muted-foreground underline-offset-2 hover:underline">
-          {classic ? "回到互動辦公室" : `看全部 ${agents.length} 位員工的辦公室`}
-        </button>
-      </div>
+      <InteractiveOffice runsFor={(id) => runsFor(id)} departments={departments} agents={agents} lastRunOf={lastRun} />
       <EscalationPanel rules={store.getEscalation()} />
       {departments.map((d) => {
         const members = agents.filter((a) => a.department_id === d.id);

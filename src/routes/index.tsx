@@ -93,7 +93,7 @@ function TodayPage() {
           <p className="text-3xl font-bold tabular-nums">{waiting.length}</p>
           <p className="truncate text-xs text-muted-foreground">{waiting.slice(0, 2).map((w) => w.who).join(" · ") || "沒有在等的人"}</p>
         </Link>
-        <OfficeStrip count={store.getAgents().length || 6} />
+        <OfficeStrip agents={store.getAgents()} departments={store.getDepartments()} />
       </div>
 
       <section className="rounded-[20px] bg-ink p-5 text-ink-foreground sm:p-6">

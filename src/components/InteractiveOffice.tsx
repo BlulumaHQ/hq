@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, ExternalLink, ImagePlus, Loader2, Send, Undo2 } from "lucide-react";
@@ -7,7 +7,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import type { AgentRunRow } from "@/data/store";
+import type { AgentRow, AgentRunRow, DepartmentRow } from "@/data/store";
+import { AgentOffice, type RoomBadge } from "@/components/AgentOffice";
 import {
   STATIONS, STATE_LABEL, TASK_LABEL, poseFor, spriteUrl, stationById, stationState, useOffice,
   type OfficeTask, type Pose, type Station, type StationState,
@@ -19,21 +20,10 @@ import { cn } from "@/lib/utils";
 // Same navy as the pose sheets' background, so cut-out edges disappear into the floor.
 const FLOOR = "#0F1527";
 
-const CSS = `
-.hqx-bob{animation:hqx-bob 2.6s ease-in-out infinite}
-.hqx-work{animation:hqx-work .9s ease-in-out infinite alternate}
-.hqx-wait{animation:hqx-wait 1.4s ease-in-out infinite}
-@keyframes hqx-bob{50%{transform:translateY(-3px)}}
-@keyframes hqx-work{to{transform:translateY(-2px)}}
-@keyframes hqx-wait{0%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
-@media (prefers-reduced-motion: reduce){.hqx-bob,.hqx-work,.hqx-wait{animation:none}}
-`;
-
-const motion: Record<StationState, string> = { idle: "hqx-bob", working: "hqx-work", waiting: "hqx-wait" };
 const chip: Record<StationState, string> = {
-  idle: "bg-white/10 text-slate-300",
-  working: "bg-sky-400/15 text-sky-200",
-  waiting: "bg-amber-400/20 text-amber-200",
+  idle: "bg-muted text-muted-foreground",
+  working: "bg-sky-100 text-sky-800",
+  waiting: "bg-amber-100 text-amber-900",
 };
 
 type Msg = { role: "user" | "assistant"; content: string; actions?: string[] };
@@ -50,42 +40,6 @@ function Sprite({ s, pose, scale, className }: { s: Station; pose: Pose; scale: 
 function StatusChip({ live }: { live: Live }) {
   const extra = live.state === "waiting" ? ` · ${live.review}` : live.state === "working" && live.open > 0 ? ` · ${live.open}` : "";
   return <span className={cn("inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium", chip[live.state])}>{STATE_LABEL[live.state]}{extra}</span>;
-}
-
-/** One desk in the office (desktop). 設計部 also accepts a dropped reference image. */
-function Desk({ s, live, onOpen, onDropFile, big = false }: {
-  s: Station; live: Live; onOpen: () => void; onDropFile?: ((f: File) => void) | undefined; big?: boolean;
-}) {
-  const [over, setOver] = useState(false);
-  const dropProps = onDropFile ? {
-    onDragOver: (e: DragEvent) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; setOver(true); },
-    onDragLeave: () => setOver(false),
-    onDrop: (e: DragEvent) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files?.[0]; if (f) onDropFile(f); },
-  } : {};
-  return (
-    <button type="button" onClick={onOpen} {...dropProps} data-station={s.id}
-      aria-label={`${s.zh} ${s.name}，${STATE_LABEL[live.state]}`}
-      className={cn(
-        "group relative flex h-full flex-col items-center justify-end rounded-xl border px-2 pb-3 pt-8 text-left transition",
-        "border-white/10 bg-white/[0.035] hover:border-white/30 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300",
-        over && "border-dashed border-violet-300 bg-violet-400/15",
-      )}>
-      <span className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-slate-900"
-        style={{ background: s.accent }}>{s.zh}</span>
-      <div className={motion[live.state]}><Sprite s={s} pose={poseFor(live.state)} scale={big ? 0.92 : 0.68} /></div>
-      {/* desk top */}
-      <div className="-mt-3 h-2 w-[78%] rounded-sm bg-[#2B3558]" />
-      <div className="mt-2 flex flex-col items-center gap-1">
-        <span className="text-sm font-semibold text-white">{s.name}</span>
-        <StatusChip live={live} />
-      </div>
-      {s.drop && (
-        <span className={cn("mt-1.5 text-[11px] text-slate-400 transition", over ? "text-violet-200" : "group-hover:text-slate-300")}>
-          {over ? "放開就開 Logo 任務" : "拖參考圖到這裡"}
-        </span>
-      )}
-    </button>
-  );
 }
 
 function OfficeTaskRow({ t }: { t: OfficeTask }) {
@@ -349,12 +303,21 @@ function useIsDesktop() {
   return desktop;
 }
 
+/** Which station (chat / work queue) a robot belongs to: its own id first, then its department. */
+export function stationForAgent(a: Pick<AgentRow, "id" | "department_id">): Station | undefined {
+  return STATIONS.find((s) => s.agents.includes(a.id)) ?? (a.department_id ? stationById(a.department_id) : undefined) ?? stationById("atlas");
+}
+
 /**
- * HQ 互動辦公室: one Q-version robot per department. State comes from real data
- * (pcc_office_tasks + recent pcc_agent_runs + Atlas's open decisions). Tap a robot to chat,
- * see its progress and deliverables; drop a reference image on 設計部 to start a Logo task.
+ * HQ 互動辦公室: every department is a room and every AI employee sits at a desk working
+ * (same office as before, all employees). Room chips come from real data
+ * (pcc_office_tasks + recent pcc_agent_runs + Atlas's open decisions). Tap any robot to chat with its
+ * department, see progress and deliverables; drop a reference image on the office to start a 設計部 Logo task.
  */
-export function InteractiveOffice({ runsFor }: { runsFor: (agentId: string) => AgentRunRow[] }) {
+export function InteractiveOffice({ runsFor, departments, agents, lastRunOf }: {
+  runsFor: (agentId: string) => AgentRunRow[];
+  departments: DepartmentRow[]; agents: AgentRow[]; lastRunOf: (a: AgentRow) => number;
+}) {
   const office = useOffice();
   const desktop = useIsDesktop();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -368,63 +331,63 @@ export function InteractiveOffice({ runsFor }: { runsFor: (agentId: string) => A
   })) as Record<string, Live>;
   const reviewCount = office.tasks.filter((t) => t.status === "review").length + office.openDecisions;
 
-  const dropOnDesign = async (f: File) => {
+  // Room chip = the stations whose robots sit in that room.
+  const stationsIn = (d: DepartmentRow) => {
+    const ids = new Set(agents.filter((a) => a.department_id === d.id).map((a) => stationForAgent(a)?.id).filter(Boolean) as string[]);
+    if (d.phase === "hq") ids.add("atlas");
+    return STATIONS.filter((s) => ids.has(s.id));
+  };
+  const badgeOf = (d: DepartmentRow): RoomBadge | null => {
+    const st = stationsIn(d).map((s) => live[s.id]!);
+    const review = st.reduce((t, l) => t + (l.state === "waiting" ? l.review : 0), 0);
+    if (review > 0) return { text: `等你批准 ${review}`, tone: "waiting" };
+    const open = st.reduce((t, l) => t + l.open, 0);
+    if (open > 0) return { text: `工作中 ${open}`, tone: "working" };
+    return null;
+  };
+
+  const dropFile = async (f: File) => {
     setDragging(false);
     const row = await office.dropReference(f);
     if (row) { toast.success("Logo 任務已建立，設計部會接手"); setOpenId("design"); }
   };
 
   const current = openId ? stationById(openId) : undefined;
-  const [atlas, ...depts] = STATIONS;
 
   return (
     <div className="space-y-4">
-      <style>{CSS}</style>
-      <section aria-label="AI 團隊互動辦公室" className="overflow-hidden rounded-[18px] border border-[#232B4A] p-3 sm:p-4"
-        style={{ background: FLOOR }}
+      <section aria-label="AI 團隊互動辦公室"
+        className={cn("overflow-hidden rounded-[18px] border border-border bg-card p-2 sm:p-3", dragging && "border-dashed border-violet-400 bg-violet-50")}
         onDragEnter={(e) => { if (e.dataTransfer.types.includes("Files")) setDragging(true); }}
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => { e.preventDefault(); setDragging(false); }}
+        onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }}
+        onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) void dropFile(f); else setDragging(false); }}
         onDragLeave={(e) => { if (e.currentTarget === e.target) setDragging(false); }}>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
-          <p className="text-sm text-slate-300">
-            {dragging ? "把圖放到「設計部」的桌上，就會開一個 Logo 任務" : "點機器人：對話、看進度、拿交付物"}
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
+          <p className="text-sm text-muted-foreground">
+            {dragging ? "放開就交給設計部，開一個 Logo 任務" : `${agents.length} 位 AI 員工上班中 · 點任何一個機器人：對話、看進度、拿交付物`}
           </p>
-          <a href="#approval-desk" className="rounded-full bg-amber-400/15 px-3 py-1 text-xs font-medium text-amber-200 hover:bg-amber-400/25">
+          <a href="#approval-desk" className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900 hover:bg-amber-200">
             審批桌 {reviewCount > 0 ? `· ${reviewCount} 件等你` : "· 空的"}
           </a>
         </div>
+        <AgentOffice bare departments={departments} agents={agents} lastRunOf={lastRunOf} badgeOf={badgeOf}
+          onPickAgent={(a) => { const s = stationForAgent(a); if (s) setOpenId(s.id); }} />
+        <p className="mt-1 px-1 text-[11px] text-muted-foreground lg:hidden">左右滑看整間辦公室</p>
 
-        {/* desktop: the office floor */}
-        <div className="hidden gap-2.5 lg:grid lg:grid-cols-[1.25fr_repeat(6,minmax(0,1fr))] lg:grid-rows-[repeat(2,minmax(0,1fr))]">
-          {atlas && (
-            <div className="row-span-2">
-              <Desk s={atlas} big live={live[atlas.id]!} onOpen={() => setOpenId(atlas.id)} />
-            </div>
-          )}
-          {depts.map((s) => (
-            <Desk key={s.id} s={s} live={live[s.id]!} onOpen={() => setOpenId(s.id)}
-              onDropFile={s.drop ? (f) => void dropOnDesign(f) : undefined} />
-          ))}
-        </div>
-
-        {/* phones / tablets: robot cards */}
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:hidden">
+        {/* phones / tablets: one tap per department, no big robots */}
+        <ul className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:hidden">
           {STATIONS.map((s) => (
             <li key={s.id}>
               <button type="button" onClick={() => setOpenId(s.id)} data-station-card={s.id}
-                className="flex min-h-[132px] w-full items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-2.5 text-left active:bg-white/[0.08]">
-                <div className={cn("shrink-0", motion[live[s.id]!.state])}><Sprite s={s} pose={poseFor(live[s.id]!.state)} scale={0.42} /></div>
-                <div className="min-w-0">
-                  <p className="text-[11px] font-semibold" style={{ color: s.accent }}>{s.zh}</p>
-                  <p className="text-sm font-semibold text-white">{s.name}</p>
-                  <div className="mt-1"><StatusChip live={live[s.id]!} /></div>
-                </div>
+                className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-border px-2.5 py-2 text-left active:bg-accent">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: s.accent }} />
+                <span className="min-w-0 flex-1 truncate text-sm font-medium">{s.zh}</span>
+                <StatusChip live={live[s.id]!} />
               </button>
             </li>
           ))}
         </ul>
-        {office.error && <p className="mt-2 px-1 text-xs text-red-300">讀取工作清單失敗：{office.error}</p>}
+        {office.error && <p className="mt-2 px-1 text-xs text-red-600">讀取工作清單失敗：{office.error}</p>}
       </section>
 
       <ApprovalDesk tasks={office.tasks} openDecisions={office.openDecisions} office={office} />
@@ -439,4 +402,3 @@ export function InteractiveOffice({ runsFor }: { runsFor: (agentId: string) => A
     </div>
   );
 }
-

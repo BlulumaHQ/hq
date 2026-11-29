@@ -1,125 +1,103 @@
-import { robotArt } from "@/components/RobotAvatar";
+import type { AgentRow, DepartmentRow } from "@/data/store";
+import { MiniDesk, OFFICE_CSS, Robot, useOfficeLife } from "@/components/AgentOffice";
 
-const DESKS: { id: string; x: number; delay: number }[] = [
-  { id: "atlas", x: 152, delay: 0 },
-  { id: "bolt", x: 214, delay: 0.4 },
-  { id: "mia", x: 276, delay: 0.3 },
-  { id: "rocket", x: 338, delay: 0.6 },
-  { id: "pixel", x: 400, delay: 0.2 },
-  { id: "checky", x: 462, delay: 0.5 },
-];
+// Long, thin office strip for the home page: every department is a cubicle, every AI employee sits at
+// a desk working. Decorative only (the real, clickable office is on the 團隊 page). Same rows as 團隊,
+// so a new agent / department shows up here automatically.
+const H = 116;
+const SLOT = 46;
+const PAD = 8;
+const GAP = 6;
+const SCALE = 0.6;
+const BOT_Y = 62;
 
-/** A long, thin office scene of the HQ robots at work. Decorative only. */
-export function OfficeStrip({ count = 6 }: { count?: number }) {
+const ROOM_FLOOR: Record<DepartmentRow["phase"], string> = { hq: "#EEF1F5", pre: "#E9F0FB", post: "#F6EFE3" };
+const ROOM_PLATE: Record<DepartmentRow["phase"], string> = { hq: "#383838", pre: "#1E3A8A", post: "#6B4E25" };
+
+interface Cube { dept: DepartmentRow; x: number; w: number; members: AgentRow[] }
+
+function layout(departments: DepartmentRow[], agents: AgentRow[]) {
+  const order = [...departments].sort((a, b) =>
+    (a.phase === "hq" ? -1 : 0) - (b.phase === "hq" ? -1 : 0) || (a.phase === b.phase ? a.sort - b.sort : a.phase === "pre" ? -1 : 1));
+  let x = GAP;
+  const cubes: Cube[] = order.map((dept) => {
+    const members = agents.filter((a) => a.department_id === dept.id)
+      .sort((a, b) => Number(b.is_manager) - Number(a.is_manager) || a.sort - b.sort);
+    const w = PAD * 2 + Math.max(1, members.length) * SLOT;
+    const c = { dept, x, w, members };
+    x += w + GAP;
+    return c;
+  });
+  return { cubes, width: x };
+}
+
+function Scene({ cubes, width, acts }: { cubes: Cube[]; width: number; acts: ReturnType<typeof useOfficeLife> }) {
+  return (
+    <svg className="hqo block h-[116px] shrink-0" width={width} height={H} viewBox={`0 0 ${width} ${H}`} aria-hidden="true">
+      <rect width={width} height={H} fill="#F4F1EA" />
+      <rect width={width} height={10} fill="#E3E9F1" />
+      {cubes.map((c) => (
+        <g key={c.dept.id}>
+          <rect x={c.x} y={16} width={c.w} height={H - 20} rx={6} fill={ROOM_FLOOR[c.dept.phase]} />
+          <rect x={c.x} y={16} width={c.w} height={6} rx={3} fill="#9AA6B8" />
+          <rect x={c.x} y={22} width={4} height={H - 26} rx={2} fill="#C9D3E6" />
+          <rect x={c.x + c.w - 4} y={22} width={4} height={H - 26} rx={2} fill="#C9D3E6" />
+          {(() => {
+            const label = c.dept.name_zh;
+            const pw = Math.min(c.w - 8, 14 + label.length * 10);
+            return (
+              <g>
+                <rect x={c.x + (c.w - pw) / 2} y={11} width={pw} height={15} rx={7.5} fill={ROOM_PLATE[c.dept.phase]} />
+                <text x={c.x + c.w / 2} y={22} textAnchor="middle" fontSize={9.5} fontWeight={700} fill="#FFFFFF">{label}</text>
+              </g>
+            );
+          })()}
+          {c.members.length === 0 ? (
+            <text x={c.x + c.w / 2} y={BOT_Y + 14} textAnchor="middle" fontSize={9} fill="#94A3B8">籌備中</text>
+          ) : c.members.map((a, i) => {
+            const st = acts[a.id];
+            const action = st?.action === "board" ? "coffee" : st?.action ?? "work";
+            return (
+              <g key={a.id} transform={`translate(${c.x + PAD + SLOT * i + SLOT / 2},${BOT_Y}) scale(${SCALE})`}>
+                <Robot agent={a} recent={false} action={action} actKey={st?.key ?? 0} dx={0} onPick={() => {}} />
+                <MiniDesk agent={a} screen={a.status === "broken" ? "#FCA5A5" : a.status === "idle" ? "#1E293B" : "#7DD3FC"} />
+              </g>
+            );
+          })}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** Home-page strip: the whole office pans slowly so every department and every AI employee is seen. */
+export function OfficeStrip({ agents, departments }: { agents: AgentRow[]; departments: DepartmentRow[] }) {
+  const { cubes, width } = layout(departments, agents);
+  const acts = useOfficeLife(agents, () => false);
+  const secs = Math.max(30, Math.round(width / 22));
   return (
     <section className="panel col-span-2 flex flex-col overflow-hidden max-sm:col-span-1">
-      <style>{`
-        @keyframes hq-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-        @keyframes hq-glow{0%,100%{opacity:1}50%{opacity:.45}}
-        @keyframes hq-walk{0%{transform:translateX(0) scaleX(1)}48%{transform:translateX(300px) scaleX(1)}50%{transform:translateX(300px) scaleX(-1)}98%{transform:translateX(0) scaleX(-1)}100%{transform:translateX(0) scaleX(1)}}
-        @keyframes hq-drift{0%{transform:translateX(-30px)}100%{transform:translateX(90px)}}
-        @keyframes hq-spin{to{transform:rotate(360deg)}}
-        .hq-bob{animation:hq-bob 1.4s ease-in-out infinite}
-        .hq-glow{animation:hq-glow 1.1s ease-in-out infinite}
-        .hq-walk{animation:hq-walk 14s linear infinite;transform-box:fill-box;transform-origin:center}
-        .hq-drift{animation:hq-drift 18s linear infinite}
-        .hq-spin{animation:hq-spin 6s linear infinite;transform-origin:520px 38px}
+      <style>{`${OFFICE_CSS}
+        @keyframes hq-pan{to{transform:translateX(-50%)}}
+        .hq-pan{animation:hq-pan var(--pan) linear infinite;width:max-content}
+        .hq-pan-wrap:hover .hq-pan{animation-play-state:paused}
+        @media (prefers-reduced-motion: reduce){.hq-pan{animation:none}.hq-pan-wrap{overflow-x:auto}}
       `}</style>
       <div className="flex items-center justify-between px-4 pb-1 pt-3">
         <p className="text-[13px] font-semibold text-muted-foreground">Bluluma 辦公室</p>
         <span className="flex items-center gap-1.5 text-xs text-st-almost-fg">
           <span className="h-2 w-2 rounded-full bg-st-almost-bar" />
-          {count} 位 AI 員工上班中
+          {cubes.filter((c) => c.dept.phase !== "hq").length} 個部門 · {agents.length} 位 AI 員工上班中
         </span>
       </div>
-      <svg
-        viewBox="0 0 560 150"
-        preserveAspectRatio="xMidYMax slice"
-        className="block h-[150px] w-full"
-        role="img"
-        aria-label="Bluluma 辦公室：AI 員工在座位上工作"
-      >
-        <rect width="560" height="150" fill="#EEF3FC" />
-        <rect y="116" width="560" height="34" fill="#DCE3F0" />
-        <rect y="114" width="560" height="3" fill="#C9D3E6" />
-        <rect
-          x="20"
-          y="18"
-          width="96"
-          height="66"
-          rx="6"
-          fill="#CFE0FA"
-          stroke="#B5C7E6"
-          strokeWidth="3"
-        />
-        <g className="hq-drift">
-          <ellipse cx="40" cy="34" rx="12" ry="4" fill="#fff" opacity=".9" />
-        </g>
-        <path d="M22 82 L44 52 L58 66 L74 44 L96 70 L114 58 L114 82 Z" fill="#7F9CC9" />
-        <path d="M68 52 L74 44 L80 52 Z" fill="#fff" />
-        <line x1="68" y1="18" x2="68" y2="84" stroke="#B5C7E6" strokeWidth="3" />
-        <circle cx="520" cy="38" r="16" fill="#fff" stroke="#B5C7E6" strokeWidth="3" />
-        <line
-          x1="520"
-          y1="38"
-          x2="520"
-          y2="28"
-          stroke="#1C2030"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <line
-          className="hq-spin"
-          x1="520"
-          y1="38"
-          x2="529"
-          y2="38"
-          stroke="#3D66C0"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <rect x="510" y="96" width="20" height="20" rx="3" fill="#C2774A" />
-        <circle cx="514" cy="88" r="9" fill="#5FA36B" />
-        <circle cx="526" cy="84" r="10" fill="#4C8F58" />
-        <circle cx="520" cy="92" r="8" fill="#6DB377" />
-        {DESKS.map((d) => (
-          <g key={d.id}>
-            <g transform={`translate(${d.x - 10} 78) scale(.42)`}>
-              <g className="hq-bob" style={{ animationDelay: `${d.delay}s` }}>
-                {robotArt(d.id)}
-              </g>
-            </g>
-            <rect x={d.x + 2} y="80" width="26" height="16" rx="2" fill="#2A3350" />
-            <rect
-              className="hq-glow"
-              x={d.x + 4}
-              y="82"
-              width="22"
-              height="12"
-              rx="1"
-              fill="#8FB4F2"
-              style={{ animationDelay: `${d.delay}s` }}
-            />
-            <rect x={d.x + 12} y="96" width="6" height="4" fill="#2A3350" />
-            <rect x={d.x - 34} y="100" width="66" height="6" rx="2" fill="#A9B7D3" />
-            <rect x={d.x - 30} y="106" width="4" height="12" fill="#A9B7D3" />
-            <rect x={d.x + 24} y="106" width="4" height="12" fill="#A9B7D3" />
-          </g>
-        ))}
-        <g className="hq-walk">
-          <g transform="translate(140 118) scale(.32)">{robotArt("memo")}</g>
-          <rect
-            x="150"
-            y="117"
-            width="8"
-            height="9"
-            rx="2"
-            fill="#fff"
-            stroke="#0F766E"
-            strokeWidth="1.5"
-          />
-        </g>
-      </svg>
+      <div className="hq-pan-wrap overflow-hidden" role="img" aria-label={`Bluluma 辦公室：${agents.length} 位 AI 員工在各部門座位上工作`}>
+        {cubes.length > 0 && (
+          <div className="hq-pan flex" style={{ ["--pan" as string]: `${secs}s` }}>
+            <Scene cubes={cubes} width={width} acts={acts} />
+            <Scene cubes={cubes} width={width} acts={acts} />
+          </div>
+        )}
+      </div>
     </section>
   );
 }
