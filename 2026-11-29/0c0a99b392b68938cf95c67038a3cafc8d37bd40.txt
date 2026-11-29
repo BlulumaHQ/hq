@@ -1,0 +1,10 @@
+repo: BlulumaHQ/project-command-center
+commit: 0c0a99b392b68938cf95c67038a3cafc8d37bd40
+tree: 2ec5bef516d1edf97eaa9113e9e29a6d0fdfad92
+commit_time: 2026-11-29T08:39:13-07:00
+recorded_utc: 2026-11-29T15:39:29Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/46279624247
+message: 加入存證 workflow：每次推送記錄 commit 指紋並蓋 OpenTimestamps 時間章
+files:
+   .github/workflows/evidence.yml | 58 ++++++++++++++++++++++++++++++++++++++++++
+   1 file changed, 58 insertions(+)
