@@ -309,7 +309,7 @@ function ApprovalDesk({ tasks, openDecisions, office }: { tasks: OfficeTask[]; o
 function useIsDesktop() {
   const [desktop, setDesktop] = useState(true);
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1200px)");
+    const mq = window.matchMedia("(min-width: 1024px)");
     const update = () => setDesktop(mq.matches);
     update();
     mq.addEventListener("change", update);
@@ -332,17 +332,14 @@ export function InteractiveOffice({ runsFor, departments, agents, lastRunOf }: {
   const desktop = useIsDesktop();
   const [openId, setOpenId] = useState<string | null>(null);
   const [talkingId, setTalkingId] = useState<string | null>(null);
-  const officeRef = useRef<HTMLDivElement>(null);
-  const [maxH, setMaxH] = useState<number | undefined>(undefined);
+  const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const up = () => {
-      const top = officeRef.current?.getBoundingClientRect().top ?? 0;
-      setMaxH(Math.max(380, window.innerHeight - Math.max(top + window.scrollY, 0) - 24));
-    };
-    up();
-    window.addEventListener("resize", up);
-    return () => window.removeEventListener("resize", up);
-  }, []);
+    if (!openId) return;
+    const el = panelRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.bottom > window.innerHeight) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [openId]);
   const close = () => { setOpenId(null); setTalkingId(null); };
   const [chats, setChats] = useState<Record<string, Msg[]>>({});
   const [dragging, setDragging] = useState(false);
@@ -382,42 +379,35 @@ export function InteractiveOffice({ runsFor, departments, agents, lastRunOf }: {
             審批桌 {reviewCount > 0 ? `· ${reviewCount} 件等你` : "· 空的"}
           </a>
         </div>
-        <div className="flex items-start gap-3">
-          <div ref={officeRef} className="min-w-0 flex-1">
-            <OverseerOffice departments={departments} agents={agents} lastRunOf={lastRunOf} runs={allRuns}
-              waitingStations={waitingStations} busyStations={busyStations} reviewCount={reviewCount}
-              talkingId={talkingId} maxHeight={desktop ? maxH : undefined}
-              onPick={(a, s) => { setOpenId(s.id); setTalkingId(a.id); }} />
+        <OverseerOffice departments={departments} agents={agents} lastRunOf={lastRunOf} runs={allRuns}
+          waitingStations={waitingStations} busyStations={busyStations} reviewCount={reviewCount}
+          talkingId={talkingId}
+          onPick={(a, s) => { setOpenId(s.id); setTalkingId(a.id); }} />
+
+        {/* departments: one compact grid under the office, no scrolling */}
+        <ul className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6" aria-label="部門">
+          {STATIONS.map((st) => (
+            <li key={st.id}>
+              <button type="button" onClick={() => { setOpenId(st.id); setTalkingId(agents.find((a) => st.agents.includes(a.id))?.id ?? null); }}
+                className={cn("flex min-h-11 w-full items-center gap-2 rounded-xl border px-3 py-2 text-left transition hover:bg-accent",
+                  openId === st.id ? "border-foreground/40 bg-accent" : "border-border bg-card")}>
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: st.accent }} />
+                <span className="min-w-0 flex-1 truncate text-sm font-medium">{st.zh}</span>
+                <StatusChip live={live[st.id]!} />
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        {/* the conversation window opens under the office, while the robot stays standing */}
+        {desktop && current && (
+          <div ref={panelRef} className="mt-3 flex h-[520px] flex-col overflow-hidden rounded-[18px] border border-border bg-card" aria-label="對話視窗">
+            <StationPanel key={current.id} s={current} who={agents.find((a) => a.id === talkingId)?.name ?? current.name}
+              live={live[current.id]!} desktop office={office} onClose={close}
+              tasks={office.tasks.filter((t) => t.station === current.id)} runs={runsOf(current)}
+              msgs={chats[current.id] ?? []} onMsgs={(m) => setChats((c) => ({ ...c, [current.id]: m }))} />
           </div>
-          {desktop && (
-            <aside className="sticky top-4 flex w-[360px] shrink-0 flex-col overflow-hidden rounded-[18px] border border-border bg-card xl:w-[400px]"
-              style={{ height: maxH ? Math.min(maxH, 760) : 600 }} aria-label="對話視窗">
-              {current ? (
-                <StationPanel key={current.id} s={current} who={agents.find((a) => a.id === talkingId)?.name ?? current.name}
-                  live={live[current.id]!} desktop office={office} onClose={close}
-                  tasks={office.tasks.filter((t) => t.station === current.id)} runs={runsOf(current)}
-                  msgs={chats[current.id] ?? []} onMsgs={(m) => setChats((c) => ({ ...c, [current.id]: m }))} />
-              ) : (
-                <div className="flex h-full flex-col p-5">
-                  <h2 className="font-semibold">點一個員工跟他說話</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">他會轉頭站起來，一直站著跟你講，直到你關掉這個視窗。</p>
-                  <ul className="mt-4 grid flex-1 content-start gap-1.5 overflow-y-auto">
-                    {STATIONS.map((st) => (
-                      <li key={st.id}>
-                        <button type="button" onClick={() => { setOpenId(st.id); setTalkingId(agents.find((a) => st.agents.includes(a.id))?.id ?? null); }}
-                          className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-border px-3 py-2 text-left hover:bg-accent">
-                          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: st.accent }} />
-                          <span className="min-w-0 flex-1 truncate text-sm font-medium">{st.zh}</span>
-                          <StatusChip live={live[st.id]!} />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </aside>
-          )}
-        </div>
+        )}
 
 
         {office.error && <p className="mt-2 px-1 text-xs text-red-600">讀取工作清單失敗：{office.error}</p>}
