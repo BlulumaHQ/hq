@@ -1,0 +1,37 @@
+repo: BlulumaHQ/project-command-center
+commit: ba81ea59a5af3be4924c820ef20d11a059bc5b9d
+tree: 07d279b34362f50b3480d6a2ae11a63863cadf0a
+commit_time: 2026-11-29T16:10:31-07:00
+recorded_utc: 2026-11-29T23:10:43Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/46321853491
+message: 團隊辦公室改成 Overseer 視角：Q 版機器人背對你在電腦前工作，點了會轉頭
+files:
+   AGENTS.md                            |   2 +-
+   public/office/ads/back.webp          | Bin 0 -> 15698 bytes
+   public/office/ads/turn.webp          | Bin 0 -> 16202 bytes
+   public/office/atlas/back.webp        | Bin 0 -> 13268 bytes
+   public/office/atlas/turn.webp        | Bin 0 -> 15858 bytes
+   public/office/design/back.webp       | Bin 0 -> 14652 bytes
+   public/office/design/turn.webp       | Bin 0 -> 15948 bytes
+   public/office/engineering/back.webp  | Bin 0 -> 14448 bytes
+   public/office/engineering/turn.webp  | Bin 0 -> 15636 bytes
+   public/office/finance/back.webp      | Bin 0 -> 14384 bytes
+   public/office/finance/turn.webp      | Bin 0 -> 15968 bytes
+   public/office/legal/back.webp        | Bin 0 -> 14006 bytes
+   public/office/legal/turn.webp        | Bin 0 -> 14488 bytes
+   public/office/marketing/back.webp    | Bin 0 -> 13634 bytes
+   public/office/marketing/turn.webp    | Bin 0 -> 15262 bytes
+   public/office/qa/back.webp           | Bin 0 -> 15216 bytes
+   public/office/qa/turn.webp           | Bin 0 -> 15816 bytes
+   public/office/research/back.webp     | Bin 0 -> 12836 bytes
+   public/office/research/turn.webp     | Bin 0 -> 15634 bytes
+   public/office/sales/back.webp        | Bin 0 -> 19332 bytes
+   public/office/sales/turn.webp        | Bin 0 -> 18996 bytes
+   public/office/security/back.webp     | Bin 0 -> 15648 bytes
+   public/office/security/turn.webp     | Bin 0 -> 16382 bytes
+   public/office/support/back.webp      | Bin 0 -> 15944 bytes
+   public/office/support/turn.webp      | Bin 0 -> 17088 bytes
+   src/components/InteractiveOffice.tsx |  48 ++----
+   src/components/OfficeStrip.tsx       | 103 ++++---------
+   src/components/OverseerOffice.tsx    | 289 +++++++++++++++++++++++++++++++++++
+   28 files changed, 329 insertions(+), 113 deletions(-)
