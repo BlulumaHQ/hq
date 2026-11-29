@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, ExternalLink, ImagePlus, Loader2, Send, Undo2 } from "lucide-react";
+import { Check, ExternalLink, ImagePlus, Loader2, Send, Undo2, X } from "lucide-react";
 import { toast } from "sonner";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -60,9 +60,9 @@ function OfficeTaskRow({ t }: { t: OfficeTask }) {
 }
 
 /** Side panel for one robot: 對話 / 進度 / 交付物. */
-function StationPanel({ s, live, tasks, runs, desktop, msgs, onMsgs, office }: {
-  s: Station; live: Live; tasks: OfficeTask[]; runs: AgentRunRow[]; desktop: boolean;
-  msgs: Msg[]; onMsgs: (m: Msg[]) => void; office: ReturnType<typeof useOffice>;
+function StationPanel({ s, who, live, tasks, runs, desktop, msgs, onMsgs, office, onClose }: {
+  s: Station; who: string; live: Live; tasks: OfficeTask[]; runs: AgentRunRow[]; desktop: boolean;
+  msgs: Msg[]; onMsgs: (m: Msg[]) => void; office: ReturnType<typeof useOffice>; onClose: () => void;
 }) {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -120,19 +120,22 @@ function StationPanel({ s, live, tasks, runs, desktop, msgs, onMsgs, office }: {
   const done = tasks.filter((t) => t.deliverable_url || t.ref_url || t.status === "approved");
 
   return (
-    <SheetContent side={desktop ? "right" : "bottom"}
-      className={cn("flex flex-col gap-0 p-0", desktop ? "w-full sm:max-w-md" : "h-[92dvh] rounded-t-3xl")}>
-      <SheetHeader className="border-b border-border px-5 py-4 text-left">
-        <div className="flex items-center gap-3">
-          <div className="flex h-14 w-14 shrink-0 items-end justify-center overflow-hidden rounded-2xl" style={{ background: FLOOR }}>
-            <Sprite s={s} pose={poseFor(live.state)} scale={0.3} />
-          </div>
-          <div className="min-w-0">
-            <SheetTitle>{s.zh} · {s.name}</SheetTitle>
-            <SheetDescription>{s.duty} · {STATE_LABEL[live.state]}</SheetDescription>
-          </div>
+    <PanelFrame desktop={desktop}>
+      <div className="flex items-center gap-3 border-b border-border px-5 py-4 text-left">
+        <div className="flex h-14 w-14 shrink-0 items-end justify-center overflow-hidden rounded-2xl" style={{ background: FLOOR }}>
+          <Sprite s={s} pose={poseFor(live.state)} scale={0.3} />
         </div>
-      </SheetHeader>
+        <div className="min-w-0 flex-1">
+          <PanelTitle desktop={desktop}>{who} · {s.zh}</PanelTitle>
+          <PanelDesc desktop={desktop}>{s.duty} · {STATE_LABEL[live.state]}</PanelDesc>
+        </div>
+        {desktop && (
+          <button type="button" onClick={onClose} aria-label="關閉，讓它回去工作"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground">
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
       <Tabs defaultValue="chat" className="flex min-h-0 flex-1 flex-col">
         <TabsList className="mx-5 mt-3 grid grid-cols-3">
           <TabsTrigger value="chat">對話</TabsTrigger>
@@ -230,8 +233,20 @@ function StationPanel({ s, live, tasks, runs, desktop, msgs, onMsgs, office }: {
           )}
         </TabsContent>
       </Tabs>
-    </SheetContent>
+    </PanelFrame>
   );
+}
+
+/** Desktop: a panel that stays docked beside the office. Phones: a bottom sheet. */
+function PanelFrame({ desktop, children }: { desktop: boolean; children: ReactNode }) {
+  if (desktop) return <div className="flex h-full min-h-0 flex-col">{children}</div>;
+  return <SheetContent side="bottom" className="flex h-[88dvh] flex-col gap-0 rounded-t-3xl p-0">{children}</SheetContent>;
+}
+function PanelTitle({ desktop, children }: { desktop: boolean; children: ReactNode }) {
+  return desktop ? <h2 className="truncate font-semibold">{children}</h2> : <SheetTitle className="truncate">{children}</SheetTitle>;
+}
+function PanelDesc({ desktop, children }: { desktop: boolean; children: ReactNode }) {
+  return desktop ? <p className="truncate text-sm text-muted-foreground">{children}</p> : <SheetDescription className="truncate">{children}</SheetDescription>;
 }
 
 /** 審批桌: everything a robot finished waits here. Approve or send back — nothing is sent anywhere automatically. */
@@ -294,7 +309,7 @@ function ApprovalDesk({ tasks, openDecisions, office }: { tasks: OfficeTask[]; o
 function useIsDesktop() {
   const [desktop, setDesktop] = useState(true);
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
+    const mq = window.matchMedia("(min-width: 1200px)");
     const update = () => setDesktop(mq.matches);
     update();
     mq.addEventListener("change", update);
@@ -316,6 +331,19 @@ export function InteractiveOffice({ runsFor, departments, agents, lastRunOf }: {
   const office = useOffice();
   const desktop = useIsDesktop();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [talkingId, setTalkingId] = useState<string | null>(null);
+  const officeRef = useRef<HTMLDivElement>(null);
+  const [maxH, setMaxH] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    const up = () => {
+      const top = officeRef.current?.getBoundingClientRect().top ?? 0;
+      setMaxH(Math.max(380, window.innerHeight - Math.max(top + window.scrollY, 0) - 24));
+    };
+    up();
+    window.addEventListener("resize", up);
+    return () => window.removeEventListener("resize", up);
+  }, []);
+  const close = () => { setOpenId(null); setTalkingId(null); };
   const [chats, setChats] = useState<Record<string, Msg[]>>({});
   const [dragging, setDragging] = useState(false);
 
@@ -333,7 +361,7 @@ export function InteractiveOffice({ runsFor, departments, agents, lastRunOf }: {
   const dropFile = async (f: File) => {
     setDragging(false);
     const row = await office.dropReference(f);
-    if (row) { toast.success("Logo 任務已建立，設計部會接手"); setOpenId("design"); }
+    if (row) { toast.success("Logo 任務已建立，設計部會接手"); setOpenId("design"); setTalkingId(agents.find((a) => a.id === "pixel")?.id ?? null); }
   };
 
   const current = openId ? stationById(openId) : undefined;
@@ -354,9 +382,42 @@ export function InteractiveOffice({ runsFor, departments, agents, lastRunOf }: {
             審批桌 {reviewCount > 0 ? `· ${reviewCount} 件等你` : "· 空的"}
           </a>
         </div>
-        <OverseerOffice departments={departments} agents={agents} lastRunOf={lastRunOf} runs={allRuns}
-          waitingStations={waitingStations} busyStations={busyStations} reviewCount={reviewCount}
-          onPick={(_a, s) => setOpenId(s.id)} />
+        <div className="flex items-start gap-3">
+          <div ref={officeRef} className="min-w-0 flex-1">
+            <OverseerOffice departments={departments} agents={agents} lastRunOf={lastRunOf} runs={allRuns}
+              waitingStations={waitingStations} busyStations={busyStations} reviewCount={reviewCount}
+              talkingId={talkingId} maxHeight={desktop ? maxH : undefined}
+              onPick={(a, s) => { setOpenId(s.id); setTalkingId(a.id); }} />
+          </div>
+          {desktop && (
+            <aside className="sticky top-4 flex w-[360px] shrink-0 flex-col overflow-hidden rounded-[18px] border border-border bg-card xl:w-[400px]"
+              style={{ height: maxH ? Math.min(maxH, 760) : 600 }} aria-label="對話視窗">
+              {current ? (
+                <StationPanel key={current.id} s={current} who={agents.find((a) => a.id === talkingId)?.name ?? current.name}
+                  live={live[current.id]!} desktop office={office} onClose={close}
+                  tasks={office.tasks.filter((t) => t.station === current.id)} runs={runsOf(current)}
+                  msgs={chats[current.id] ?? []} onMsgs={(m) => setChats((c) => ({ ...c, [current.id]: m }))} />
+              ) : (
+                <div className="flex h-full flex-col p-5">
+                  <h2 className="font-semibold">點一個員工跟他說話</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">他會轉頭站起來，一直站著跟你講，直到你關掉這個視窗。</p>
+                  <ul className="mt-4 grid flex-1 content-start gap-1.5 overflow-y-auto">
+                    {STATIONS.map((st) => (
+                      <li key={st.id}>
+                        <button type="button" onClick={() => { setOpenId(st.id); setTalkingId(agents.find((a) => st.agents.includes(a.id))?.id ?? null); }}
+                          className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-border px-3 py-2 text-left hover:bg-accent">
+                          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: st.accent }} />
+                          <span className="min-w-0 flex-1 truncate text-sm font-medium">{st.zh}</span>
+                          <StatusChip live={live[st.id]!} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </aside>
+          )}
+        </div>
 
 
         {office.error && <p className="mt-2 px-1 text-xs text-red-600">讀取工作清單失敗：{office.error}</p>}
@@ -364,13 +425,16 @@ export function InteractiveOffice({ runsFor, departments, agents, lastRunOf }: {
 
       <ApprovalDesk tasks={office.tasks} openDecisions={office.openDecisions} office={office} />
 
-      <Sheet open={Boolean(current)} onOpenChange={(o) => { if (!o) setOpenId(null); }}>
-        {current && (
-          <StationPanel key={current.id} s={current} live={live[current.id]!} desktop={desktop} office={office}
-            tasks={office.tasks.filter((t) => t.station === current.id)} runs={runsOf(current)}
-            msgs={chats[current.id] ?? []} onMsgs={(m) => setChats((c) => ({ ...c, [current.id]: m }))} />
-        )}
-      </Sheet>
+      {!desktop && (
+        <Sheet open={Boolean(current)} onOpenChange={(o) => { if (!o) close(); }}>
+          {current && (
+            <StationPanel key={current.id} s={current} who={agents.find((a) => a.id === talkingId)?.name ?? current.name}
+              live={live[current.id]!} desktop={false} office={office} onClose={close}
+              tasks={office.tasks.filter((t) => t.station === current.id)} runs={runsOf(current)}
+              msgs={chats[current.id] ?? []} onMsgs={(m) => setChats((c) => ({ ...c, [current.id]: m }))} />
+          )}
+        </Sheet>
+      )}
     </div>
   );
 }
