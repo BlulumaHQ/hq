@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { AgentRow, AgentRunRow, DepartmentRow } from "@/data/store";
-import { AgentOffice, type RoomBadge } from "@/components/AgentOffice";
+import { OverseerOffice } from "@/components/OverseerOffice";
 import {
   STATIONS, STATE_LABEL, TASK_LABEL, poseFor, spriteUrl, stationById, stationState, useOffice,
   type OfficeTask, type Pose, type Station, type StationState,
@@ -303,11 +303,6 @@ function useIsDesktop() {
   return desktop;
 }
 
-/** Which station (chat / work queue) a robot belongs to: its own id first, then its department. */
-export function stationForAgent(a: Pick<AgentRow, "id" | "department_id">): Station | undefined {
-  return STATIONS.find((s) => s.agents.includes(a.id)) ?? (a.department_id ? stationById(a.department_id) : undefined) ?? stationById("atlas");
-}
-
 /**
  * HQ 互動辦公室: every department is a room and every AI employee sits at a desk working
  * (same office as before, all employees). Room chips come from real data
@@ -331,20 +326,9 @@ export function InteractiveOffice({ runsFor, departments, agents, lastRunOf }: {
   })) as Record<string, Live>;
   const reviewCount = office.tasks.filter((t) => t.status === "review").length + office.openDecisions;
 
-  // Room chip = the stations whose robots sit in that room.
-  const stationsIn = (d: DepartmentRow) => {
-    const ids = new Set(agents.filter((a) => a.department_id === d.id).map((a) => stationForAgent(a)?.id).filter(Boolean) as string[]);
-    if (d.phase === "hq") ids.add("atlas");
-    return STATIONS.filter((s) => ids.has(s.id));
-  };
-  const badgeOf = (d: DepartmentRow): RoomBadge | null => {
-    const st = stationsIn(d).map((s) => live[s.id]!);
-    const review = st.reduce((t, l) => t + (l.state === "waiting" ? l.review : 0), 0);
-    if (review > 0) return { text: `等你批准 ${review}`, tone: "waiting" };
-    const open = st.reduce((t, l) => t + l.open, 0);
-    if (open > 0) return { text: `工作中 ${open}`, tone: "working" };
-    return null;
-  };
+  const waitingStations = new Set(STATIONS.filter((s) => live[s.id]!.state === "waiting").map((s) => s.id));
+  const busyStations = new Set(STATIONS.filter((s) => live[s.id]!.open > 0).map((s) => s.id));
+  const allRuns = agents.flatMap((a) => runsFor(a.id));
 
   const dropFile = async (f: File) => {
     setDragging(false);
@@ -357,36 +341,24 @@ export function InteractiveOffice({ runsFor, departments, agents, lastRunOf }: {
   return (
     <div className="space-y-4">
       <section aria-label="AI 團隊互動辦公室"
-        className={cn("overflow-hidden rounded-[18px] border border-border bg-card p-2 sm:p-3", dragging && "border-dashed border-violet-400 bg-violet-50")}
+        className={cn("rounded-[20px] transition", dragging && "ring-2 ring-dashed ring-violet-400")}
         onDragEnter={(e) => { if (e.dataTransfer.types.includes("Files")) setDragging(true); }}
         onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }}
         onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) void dropFile(f); else setDragging(false); }}
         onDragLeave={(e) => { if (e.currentTarget === e.target) setDragging(false); }}>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
           <p className="text-sm text-muted-foreground">
-            {dragging ? "放開就交給設計部，開一個 Logo 任務" : `${agents.length} 位 AI 員工上班中 · 點任何一個機器人：對話、看進度、拿交付物`}
+            {dragging ? "放開就交給設計部，開一個 Logo 任務" : "你在螢幕後面看著大家工作 · 點任何一個機器人，它會轉頭過來"}
           </p>
           <a href="#approval-desk" className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900 hover:bg-amber-200">
             審批桌 {reviewCount > 0 ? `· ${reviewCount} 件等你` : "· 空的"}
           </a>
         </div>
-        <AgentOffice bare departments={departments} agents={agents} lastRunOf={lastRunOf} badgeOf={badgeOf}
-          onPickAgent={(a) => { const s = stationForAgent(a); if (s) setOpenId(s.id); }} />
-        <p className="mt-1 px-1 text-[11px] text-muted-foreground lg:hidden">左右滑看整間辦公室</p>
+        <OverseerOffice departments={departments} agents={agents} lastRunOf={lastRunOf} runs={allRuns}
+          waitingStations={waitingStations} busyStations={busyStations} reviewCount={reviewCount}
+          onPick={(_a, s) => setOpenId(s.id)} />
 
-        {/* phones / tablets: one tap per department, no big robots */}
-        <ul className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:hidden">
-          {STATIONS.map((s) => (
-            <li key={s.id}>
-              <button type="button" onClick={() => setOpenId(s.id)} data-station-card={s.id}
-                className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-border px-2.5 py-2 text-left active:bg-accent">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: s.accent }} />
-                <span className="min-w-0 flex-1 truncate text-sm font-medium">{s.zh}</span>
-                <StatusChip live={live[s.id]!} />
-              </button>
-            </li>
-          ))}
-        </ul>
+
         {office.error && <p className="mt-2 px-1 text-xs text-red-600">讀取工作清單失敗：{office.error}</p>}
       </section>
 
