@@ -1,0 +1,16 @@
+repo: BlulumaHQ/project-command-center
+commit: 5b96869091397aeb54fcc47fd310620e8f6be587
+tree: 64f2425cc38c6aa9534bb2258449ed5bfabc21fe
+commit_time: 2026-11-29T15:49:39-07:00
+recorded_utc: 2026-11-29T22:49:55Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/46319930304
+message: 團隊辦公室改回全部部門＋小機器人工作；首頁長條同步
+files:
+   AGENTS.md                            |   2 +-
+   src/components/AgentOffice.tsx       |  42 ++++++--
+   src/components/InteractiveOffice.tsx | 144 ++++++++++---------------
+   src/components/OfficeStrip.tsx       | 200 ++++++++++++++++-------------------
+   src/components/RobotAvatar.tsx       |  18 ++--
+   src/routes/index.tsx                 |   2 +-
+   src/routes/team.tsx                  |  10 +-
+   7 files changed, 186 insertions(+), 232 deletions(-)
