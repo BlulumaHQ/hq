@@ -1,0 +1,12 @@
+repo: BlulumaHQ/project-command-center
+commit: 6220a8634dcb23e0e9549257ba191fe4e3163039
+tree: f8dc96df33c95024a9232c21f4ff8dc0982cb54a
+commit_time: 2026-11-29T16:25:31-07:00
+recorded_utc: 2026-11-29T23:25:49Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/46323254312
+message: 辦公室動起來：員工會起身走動、送文件、舉牌等批准；點了會站起來一直跟你講話
+files:
+   AGENTS.md                            |   2 +-
+   src/components/InteractiveOffice.tsx | 126 ++++++---
+   src/components/OverseerOffice.tsx    | 512 +++++++++++++++++++++++++----------
+   3 files changed, 466 insertions(+), 174 deletions(-)
