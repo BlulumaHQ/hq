@@ -1,0 +1,11 @@
+repo: BlulumaHQ/project-command-center
+commit: 89c2978b1e74c9044f9deab61719c068fbf8386d
+tree: 4a5f01092896045cfa7cb7d796f26fcaf845e8fb
+commit_time: 2026-11-29T16:29:14-07:00
+recorded_utc: 2026-11-29T23:29:26Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/46323573487
+message: 辦公室改全寬；部門列表與對話視窗移到動畫下方
+files:
+   AGENTS.md                            |  2 +-
+   src/components/InteractiveOffice.tsx | 82 ++++++++++++++++--------------------
+   2 files changed, 37 insertions(+), 47 deletions(-)
