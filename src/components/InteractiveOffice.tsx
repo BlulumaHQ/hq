@@ -49,7 +49,7 @@ function Sprite({ s, pose, scale, className }: { s: Station; pose: Pose; scale: 
 
 function StatusChip({ live }: { live: Live }) {
   const extra = live.state === "waiting" ? ` · ${live.review}` : live.state === "working" && live.open > 0 ? ` · ${live.open}` : "";
-  return <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium", chip[live.state])}>{STATE_LABEL[live.state]}{extra}</span>;
+  return <span className={cn("inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium", chip[live.state])}>{STATE_LABEL[live.state]}{extra}</span>;
 }
 
 /** One desk in the office (desktop). 設計部 also accepts a dropped reference image. */
