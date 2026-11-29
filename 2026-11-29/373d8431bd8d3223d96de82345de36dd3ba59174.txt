@@ -1,0 +1,10 @@
+repo: BlulumaHQ/project-command-center
+commit: 373d8431bd8d3223d96de82345de36dd3ba59174
+tree: c70a00af871d42234510cbfdbbf0f7a11eb04a99
+commit_time: 2026-11-29T15:06:16-07:00
+recorded_utc: 2026-11-29T22:06:37Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/46315889852
+message: 互動辦公室：狀態標籤不換行（手機版）
+files:
+   src/components/InteractiveOffice.tsx | 2 +-
+   1 file changed, 1 insertion(+), 1 deletion(-)
