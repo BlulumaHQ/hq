@@ -157,4 +157,25 @@ export const GUEST_POOL: Guest[] = [
     lens: "Buy Back Your Time：把低價值工作交給人或 AI、先建系統再擴張、SaaS 式 recurring 銷售",
     asks: "這件事你一小時值多少？可以交給 AI 或別人做嗎？",
   },
+  {
+    id: "godin",
+    name: "Seth Godin",
+    focus: "品牌定位 & 差異化",
+    lens: "Purple Cow：要值得被談論、smallest viable audience、行銷是說故事和建立信任、不要做給所有人",
+    asks: "你是為誰做的？他們會因為什麼特別跟朋友提起你？",
+  },
+  {
+    id: "brunson",
+    name: "Russell Brunson",
+    focus: "Funnel & 客戶旅程",
+    lens: "Value Ladder：從免費／低價一路升級到高價、hook-story-offer、先給 lead magnet 再賣",
+    asks: "客人第一步拿到什麼？之後的下一步是什麼？",
+  },
+  {
+    id: "garyvee",
+    name: "Gary Vee",
+    focus: "內容 & 注意力",
+    lens: "注意力在哪就去哪、一支長內容拆成很多短內容、先給價值再要求、長期耐心",
+    asks: "你現在每週發多少內容？你的客人注意力在哪個平台？",
+  },
 ];
