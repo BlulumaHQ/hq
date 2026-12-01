@@ -14,6 +14,13 @@ export function LeadsPanel() {
   const waiting = active.filter((l) => l.status === "drafted" || l.status === "new");
   const closed = all.filter((l) => !isActive(l));
   const shown = showAll ? all : active;
+  const funnel = [
+    { label: "新進", count: all.filter((l) => l.status === "new").length },
+    { label: "草稿待寄", count: all.filter((l) => l.status === "drafted").length },
+    { label: "已回待回", count: all.filter((l) => l.status === "replied").length },
+    { label: "成交", count: all.filter((l) => l.status === "won").length },
+    { label: "未成／冷掉", count: all.filter((l) => l.status === "lost" || l.status === "cold" || l.status === "ignored").length },
+  ];
 
   return (
     <section className="panel p-4 sm:p-5" aria-label="Leads">
@@ -33,6 +40,14 @@ export function LeadsPanel() {
             打開 Gmail 草稿 <ExternalLink className="h-4 w-4" />
           </a>
         )}
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label="Lead funnel stages">
+        {funnel.map((stage) => (
+          <div key={stage.label} className="rounded-xl bg-muted/60 px-3 py-2">
+            <div className="text-xl font-bold tabular-nums">{stage.count}</div>
+            <div className="text-xs text-muted-foreground">{stage.label}</div>
+          </div>
+        ))}
       </div>
       {shown.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">
