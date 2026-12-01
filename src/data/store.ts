@@ -84,7 +84,13 @@ export function useStore() {
   const patchTask = (taskId: string, patch: Partial<TaskRow>, remote: Record<string, unknown>) => mutation.mutate({
     table: "pcc_tasks",
     apply: (rows: TaskRow[]) => rows.map((t) => t.id === taskId ? { ...t, ...patch, updated_at: new Date().toISOString() } : t),
-    exec: () => run(supabase.from("pcc_tasks").update(remote).eq("id", taskId)),
+    exec: async () => {
+      const cutoff = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+      const { data, error } = await supabase.from("pcc_tasks").update(remote).eq("id", taskId)
+        .or(`locked_by.is.null,locked_at.lt.${cutoff}`).select("id");
+      if (error) throw new Error(error.message);
+      if (!data?.length) throw new Error("此待辦由 AI 領取中，完成或鎖定逾時前不能修改。");
+    },
   } as Op);
 
   const queries = [projectsQuery, tasksQuery, deadlinesQuery, chainQuery, waitingQuery, logQuery, metaQuery, notesQuery, agentsQuery, runsQuery, learnQuery, deptQuery];
@@ -146,7 +152,6 @@ export function useStore() {
         return [{
         id: t.id, projectId: t.project_id, projectName: project.name, projectSort, grp: t.grp, sort: t.sort ?? 0,
         title: t.title, note: t.note ?? undefined, status: taskStatus(t), dueDate: t.due_date, doneAt: t.done_at, updatedAt: t.updated_at,
-        lockOwner: t.locked_by, lockAt: t.locked_at,
         }];
       });
     },
