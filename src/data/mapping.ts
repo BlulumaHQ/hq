@@ -8,7 +8,7 @@ export interface ProjectRow {
   phases: Phase[] | null; undecided: string | null; updated_at: string | null;
 }
 export interface TaskRow { id: string; project_id: string; title: string; note: string | null; grp: "next" | "later"; done: boolean; updated_at: string | null;
-  status: TaskStatus | null; due_date: string | null; done_at: string | null; sort: number | null; locked_by: string | null; locked_at: string | null; }
+  status: TaskStatus | null; due_date: string | null; done_at: string | null; sort: number | null; locked_by?: string | null; locked_at?: string | null; }
 export interface NoteRow { id: string; project_id: string | null; body: string; processed: boolean; reply: string | null; created_at: string; processed_at: string | null; }
 
 export function taskStatus(t: Pick<TaskRow, "status" | "done">): TaskStatus { return t.status ?? (t.done ? "done" : "todo"); }
