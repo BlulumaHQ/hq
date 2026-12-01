@@ -14,6 +14,13 @@ export function LeadsPanel() {
   const waiting = active.filter((l) => l.status === "drafted" || l.status === "new");
   const closed = all.filter((l) => !isActive(l));
   const shown = showAll ? all : active;
+  const funnel = [
+    { label: "新進", count: all.filter((l) => l.status === "new").length },
+    { label: "草稿待寄", count: all.filter((l) => l.status === "drafted").length },
+    { label: "已回待回", count: all.filter((l) => l.status === "replied").length },
+    { label: "成交", count: all.filter((l) => l.status === "won").length },
+    { label: "未成／冷掉", count: all.filter((l) => l.status === "lost" || l.status === "cold" || l.status === "ignored").length },
+  ];
 
   return (
     <section className="panel p-4 sm:p-5" aria-label="Leads">
@@ -21,7 +28,7 @@ export function LeadsPanel() {
         <h2 className="text-lg font-semibold">Leads</h2>
         <span className="text-sm text-muted-foreground">
           {waiting.length > 0 ? `${waiting.length} 個草稿等你寄` : "沒有要回的 lead"} ·
-          業務部每小時檢查一次
+          狀態依 HQ 名單更新 · 自動檢查排程尚未接線
         </span>
         {waiting.length > 0 && (
           <a
@@ -34,10 +41,18 @@ export function LeadsPanel() {
           </a>
         )}
       </div>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label="Lead funnel stages">
+        {funnel.map((stage) => (
+          <div key={stage.label} className="rounded-xl bg-muted/60 px-3 py-2">
+            <div className="text-xl font-bold tabular-nums">{stage.count}</div>
+            <div className="text-xs text-muted-foreground">{stage.label}</div>
+          </div>
+        ))}
+      </div>
       {shown.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">
           {all.length === 0
-            ? "還沒有 lead。新的詢問一進來，業務部會擬好回覆放進 Gmail 草稿，這裡也會出現。"
+            ? "還沒有 lead。新詢問可先記錄在這裡；需要擬回覆時，請手動觸發業務流程建立 Gmail 草稿。"
             : "目前沒有進行中的 lead。"}
         </p>
       ) : (
