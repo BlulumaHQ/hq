@@ -15,9 +15,9 @@ const statusChip: Record<TaskStatus, string> = {
   cancelled: "bg-muted text-muted-foreground line-through",
 };
 
-export function StatusSelect({ value, onChange, className }: { value: TaskStatus; onChange: (s: TaskStatus) => void; className?: string }) {
+export function StatusSelect({ value, onChange, className, disabled }: { value: TaskStatus; onChange: (s: TaskStatus) => void; className?: string; disabled?: boolean }) {
   return (
-    <select aria-label="狀態" value={value} onChange={(e) => onChange(e.target.value as TaskStatus)}
+    <select aria-label="狀態" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as TaskStatus)}
       className={cn("h-9 cursor-pointer rounded-full border-0 px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring", statusChip[value], className)}>
       {(Object.keys(taskStatusLabel) as TaskStatus[]).map((s) => <option key={s} value={s}>{taskStatusLabel[s]}</option>)}
     </select>
