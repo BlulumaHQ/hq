@@ -53,7 +53,7 @@ function TodayPage() {
 
   const today = vancouverDate();
   const coldOutreachCount = (leadsQuery.data ?? []).filter((lead) =>
-    ["cold_email", "cold_outreach"].includes(lead.source.trim().toLowerCase().replace(/[\\s-]+/g, "_"))
+    ["cold_email", "cold_outreach"].includes(lead.source.trim().toLowerCase().replace(/[\s-]+/g, "_"))
     && isVancouverDay(lead.last_outbound_at, today),
   ).length;
   const outreachReady = !leadsQuery.isPending && !leadsQuery.error;
