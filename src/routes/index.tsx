@@ -2,12 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Circle, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/data/store";
+import { useLeads } from "@/data/leads";
 import { requireSignedIn } from "@/lib/auth";
 import { DataError, DataSkeleton } from "@/components/DataState";
 import { RobotAvatar } from "@/components/RobotAvatar";
 import { NotesBox } from "@/components/NotesBox";
 import { OfficeStrip } from "@/components/OfficeStrip";
-import { NotConnected } from "@/components/ui-bits";
 import { relativeActivityTime } from "@/data/mapping";
 import { dueTone, matchesFilter, sortTasks, vancouverDate, type TableTask } from "@/data/tasks";
 import { cn } from "@/lib/utils";
@@ -35,12 +35,28 @@ function autoFocus(tasks: TableTask[], today: string): TableTask[] {
   return sortTasks(open, today).slice(0, 6);
 }
 
+
+function isVancouverDay(value: string | null, day: string): boolean {
+  if (!value) return false;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Vancouver", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date(value));
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}` === day;
+}
+
 function TodayPage() {
   const store = useStore();
+  const leadsQuery = useLeads();
   if (store.error) return <DataError message={store.error} retry={store.retry} />;
   if (store.loading) return <DataSkeleton />;
 
   const today = vancouverDate();
+  const coldOutreachCount = (leadsQuery.data ?? []).filter((lead) =>
+    ["cold_email", "cold_outreach", "outreach"].includes(lead.source.trim().toLowerCase())
+    && isVancouverDay(lead.last_outbound_at, today),
+  ).length;
+  const outreachReady = !leadsQuery.isPending && !leadsQuery.error;
   const tasks = store.getTableTasks();
   const projects = store.getProjects();
   const names = new Map(projects.map((p) => [p.id, p.name]));
@@ -82,12 +98,12 @@ function TodayPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="panel flex flex-col gap-2 p-4">
-          <div className="flex items-center justify-between"><p className="text-[13px] font-semibold text-muted-foreground">今日 Outreach</p><NotConnected /></div>
-          <p className="text-3xl font-bold tabular-nums">— / 20</p>
-          <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full w-0 bg-primary" /></div>
-          <p className="text-xs text-muted-foreground">接上 cold email 紀錄後自動計數</p>
-        </div>
+        <Link to="/clients" className="panel flex flex-col gap-2 p-4 transition-colors hover:border-primary/50" aria-label="查看 cold outreach 名單紀錄">
+          <div className="flex items-center justify-between"><p className="text-[13px] font-semibold text-muted-foreground">今日 Cold Outreach</p><span className="text-xs text-primary">查看 Leads →</span></div>
+          <p className="text-3xl font-bold tabular-nums">{outreachReady ? coldOutreachCount : "—"} / 20</p>
+          <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary transition-all" style={{ width: `${Math.min(100, coldOutreachCount / 20 * 100)}%` }} /></div>
+          <p className="text-xs text-muted-foreground">{leadsQuery.error ? "名單紀錄載入失敗" : "依 pcc_leads 冷開發來源與最後外聯日期計算"}</p>
+        </Link>
         <Link to="/tasks" search={{ filter: "waiting" }} className="panel flex flex-col gap-2 p-4 transition-colors hover:border-primary/50">
           <p className="text-[13px] font-semibold text-muted-foreground">待 Follow-up</p>
           <p className="text-3xl font-bold tabular-nums">{waiting.length}</p>
