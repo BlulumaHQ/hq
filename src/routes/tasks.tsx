@@ -31,6 +31,20 @@ const FILTER_KEY = "pcc.tasks.filter";
 const PROJECT_KEY = "pcc.tasks.project";
 const ADD_KEY = "pcc.tasks.addProject";
 
+const CLAIM_LEASE_MS = 2 * 60 * 60 * 1000;
+function hasActiveClaim(t: Pick<TableTask, "lockOwner" | "lockAt">) {
+  if (!t.lockOwner) return false;
+  if (!t.lockAt || !Number.isFinite(Date.parse(t.lockAt))) return true;
+  return Date.now() - Date.parse(t.lockAt) < CLAIM_LEASE_MS;
+}
+function claimLabel(t: Pick<TableTask, "lockOwner" | "lockAt">) {
+  if (!t.lockOwner) return "";
+  const platform = t.lockOwner.toLowerCase().startsWith("chatgpt/") ? "ChatGPT"
+    : t.lockOwner.toLowerCase().startsWith("claude/") ? "Claude" : "AI";
+  return hasActiveClaim(t) ? `${platform} 執行中` : `${platform} 領取已逾時`;
+}
+
+
 function TasksPage() {
   const store = useStore();
   const search = Route.useSearch();
@@ -83,7 +97,9 @@ function TasksPage() {
   const toggle = (id: string) => setSelected((cur) => { const next = new Set(cur); if (next.has(id)) next.delete(id); else next.add(id); return next; });
   const toggleAll = () => setSelected(allSelected ? new Set() : new Set(list.map((t) => t.id)));
   const bulkStatus = (status: TaskStatus) => {
-    const prev = visibleSelected.map((t) => [t.id, t.status] as const);
+    const blocked = visibleSelected.filter((t) => hasActiveClaim(t)).length;
+    const prev = visibleSelected.filter((t) => !hasActiveClaim(t)).map((t) => [t.id, t.status] as const);
+    if (blocked) toast(`${blocked} 項由 AI 領取中，已略過狀態變更`);
     if (!prev.length) return;
     prev.forEach(([id]) => store.setTaskStatus(id, status));
     setSelected(new Set());
@@ -93,6 +109,7 @@ function TasksPage() {
     });
   };
   const changeStatus = (t: TableTask, status: TaskStatus) => {
+    if (hasActiveClaim(t)) { toast.error("此任務由 AI 領取中，暫時不能改狀態"); return; }
     const prev = t.status;
     store.setTaskStatus(t.id, status);
     if (status === "done" && prev !== "done") toast("已完成", { duration: 6000, action: { label: "復原", onClick: () => store.setTaskStatus(t.id, prev) } });
@@ -158,8 +175,9 @@ function TasksPage() {
                     <td className="px-4 py-2 align-top">
                       <EditableTitle title={t.title} done={t.status === "done"} onSave={(v) => store.renameTask(t.id, v)} />
                       {t.note && <div className="text-xs text-muted-foreground">{t.note}</div>}
+                      {t.lockOwner && <div className={cn("mt-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium", hasActiveClaim(t) ? "bg-sky-100 text-sky-800" : "bg-muted text-muted-foreground")}>{claimLabel(t)}</div>}
                     </td>
-                    <td className="px-4 py-2 align-top"><StatusSelect value={t.status} onChange={(s) => changeStatus(t, s)} /></td>
+                    <td className="px-4 py-2 align-top"><StatusSelect value={t.status} disabled={hasActiveClaim(t)} onChange={(s) => changeStatus(t, s)} /></td>
                     <td className="px-4 py-2 align-top"><DuePicker value={t.dueDate} onChange={(d) => store.setTaskDue(t.id, d)} /></td>
                     <td className="whitespace-nowrap px-4 py-2 align-top text-xs text-muted-foreground">{formatDate(t.updatedAt)}</td>
                   </tr>
@@ -174,6 +192,7 @@ function TasksPage() {
                 <div className="min-w-0 flex-1">
                 <EditableTitle title={t.title} done={t.status === "done"} onSave={(v) => store.renameTask(t.id, v)} />
                 {t.note && <div className="text-xs text-muted-foreground">{t.note}</div>}
+                {t.lockOwner && <div className={cn("mt-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium", hasActiveClaim(t) ? "bg-sky-100 text-sky-800" : "bg-muted text-muted-foreground")}>{claimLabel(t)}</div>}
                 <Link to="/project/$id" params={{ id: t.projectId }} className="mt-1 block text-xs text-muted-foreground">{t.projectName}</Link>
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <StatusSelect value={t.status} onChange={(s) => changeStatus(t, s)} />
