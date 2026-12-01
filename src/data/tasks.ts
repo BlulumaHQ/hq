@@ -9,6 +9,7 @@ export const emptyLabel: Record<TaskFilter, string> = { next: "沒有現在要�
 export interface TableTask {
   id: string; projectId: string; projectName: string; projectSort: number; sort: number;
   grp: "next" | "later"; title: string; note?: string | undefined; status: TaskStatus; dueDate: string | null; doneAt: string | null; updatedAt: string | null;
+  lockOwner?: string | null; lockAt?: string | null;
 }
 
 /** YYYY-MM-DD in Vancouver time. */
