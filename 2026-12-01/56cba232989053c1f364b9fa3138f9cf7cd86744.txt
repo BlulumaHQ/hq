@@ -1,0 +1,11 @@
+repo: BlulumaHQ/project-command-center
+commit: 56cba232989053c1f364b9fa3138f9cf7cd86744
+tree: 89f388461dc2e8eb892963b92aed9a8f618bfbfe
+commit_time: 2026-12-01T10:28:37-07:00
+recorded_utc: 2026-12-01T17:28:50Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/46703584640
+message: Connect HQ outreach counter and lead funnel (#3)
+files:
+   src/components/LeadsPanel.tsx | 19 +++++++++++++++++--
+   src/routes/index.tsx          | 30 +++++++++++++++++++++++-------
+   2 files changed, 40 insertions(+), 9 deletions(-)
