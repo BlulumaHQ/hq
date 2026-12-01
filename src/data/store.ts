@@ -146,6 +146,7 @@ export function useStore() {
         return [{
         id: t.id, projectId: t.project_id, projectName: project.name, projectSort, grp: t.grp, sort: t.sort ?? 0,
         title: t.title, note: t.note ?? undefined, status: taskStatus(t), dueDate: t.due_date, doneAt: t.done_at, updatedAt: t.updated_at,
+        lockOwner: t.locked_by, lockAt: t.locked_at,
         }];
       });
     },
