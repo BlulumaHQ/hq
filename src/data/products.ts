@@ -91,7 +91,7 @@ export const PRODUCTS: Product[] = [
     id: "shopify-cro-audit",
     name: "Shopify 轉換健檢",
     brand: "NightClerk",
-    status: "planning",
+    status: "testing",
     pitch: "免費檢查首頁、分類、商品、購物車 4 頁，找出客人為什麼不買。",
     price: {
       setup: "免費",
@@ -106,13 +106,20 @@ export const PRODUCTS: Product[] = [
     ],
     clientPrepares: ["只要網址。有 Shopify 數據（加入購物車、結帳率）可以更準。"],
     install: [
-      "自動截圖 4 頁（桌機 + 手機）。",
-      "AI 按轉換清單逐頁檢查，列出問題和優先順序。",
-      "產出 PDF 報告（EN / 中文 + 手機版），放 Gmail 草稿給 Sony 寄。",
-      "報告結尾加 NightClerk、SMS 加購流程（SoFyre 打法）的報價。",
+      "用 Sony 的 Chrome 截圖：首頁、一個分類、一個商品、購物車、手機版。",
+      "按轉換清單逐頁檢查，只寫真的看到的問題（工具在 NightClerk repo 的 tools/audit-report）。",
+      "挑效果最大、最好做的 3 件事放最前面，再列做得好的地方。",
+      "產出桌機 + 手機版 PDF，放 Gmail 草稿給 Sony 寄。",
+      "30 天後用 Shopify 數據再量一次，做成前後對比。",
     ],
-    installs: [{ client: "SBS Toy Shop（白老鼠）", status: "準備試做第一份" }],
-    next: "拿 SBS 做第一份報告，確認格式後做成自動流程。",
+    installs: [
+      {
+        client: "SBS Toy Shop（白老鼠）",
+        status: "第一份報告完成（2026-12-02）",
+        result: "16 個發現，先做 3 件：聖誕節最後下單日、購物車湊免運推薦、信任標示。",
+      },
+    ],
+    next: "Sony 確認報告格式；SBS 先改前 3 件事，30 天後再量數字。",
   },
   {
     id: "housvis",
