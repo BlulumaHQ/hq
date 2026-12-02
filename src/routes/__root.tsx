@@ -144,8 +144,8 @@ function RootComponent() {
 }
 
 function AppLayout() {
-  // /login and /act (one-tap buttons from the 晨報 email) render without the app shell or a login.
-  const loginPage = useRouterState({ select: (s) => s.location.pathname === "/login" || s.location.pathname === "/act" });
+  // /login, /act (one-tap buttons from the 晨報 email) and /showcase (展示模式) render without the app shell or a login.
+  const loginPage = useRouterState({ select: (s) => s.location.pathname === "/login" || s.location.pathname === "/act" || s.location.pathname === "/showcase" });
   const { user, ready } = useAuth();
   const signedIn = !loginPage && ready && Boolean(user);
   return <>

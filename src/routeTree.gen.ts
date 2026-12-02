@@ -22,6 +22,7 @@ import { Route as MorningRouteImport } from './routes/morning'
 import { Route as NotesRouteImport } from './routes/notes'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as ShowcaseRouteImport } from './routes/showcase'
 import { Route as StylesRouteImport } from './routes/styles'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as TeamRouteImport } from './routes/team'
@@ -94,6 +95,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShowcaseRoute = ShowcaseRouteImport.update({
+  id: '/showcase',
+  path: '/showcase',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StylesRoute = StylesRouteImport.update({
   id: '/styles',
   path: '/styles',
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/notes': typeof NotesRoute
   '/pricing': typeof PricingRoute
   '/projects': typeof ProjectsRoute
+  '/showcase': typeof ShowcaseRoute
   '/styles': typeof StylesRoute
   '/tasks': typeof TasksRoute
   '/team': typeof TeamRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByTo {
   '/notes': typeof NotesRoute
   '/pricing': typeof PricingRoute
   '/projects': typeof ProjectsRoute
+  '/showcase': typeof ShowcaseRoute
   '/styles': typeof StylesRoute
   '/tasks': typeof TasksRoute
   '/team': typeof TeamRoute
@@ -182,6 +190,7 @@ export interface FileRoutesById {
   '/notes': typeof NotesRoute
   '/pricing': typeof PricingRoute
   '/projects': typeof ProjectsRoute
+  '/showcase': typeof ShowcaseRoute
   '/styles': typeof StylesRoute
   '/tasks': typeof TasksRoute
   '/team': typeof TeamRoute
@@ -205,6 +214,7 @@ export interface FileRouteTypes {
     | '/notes'
     | '/pricing'
     | '/projects'
+    | '/showcase'
     | '/styles'
     | '/tasks'
     | '/team'
@@ -226,6 +236,7 @@ export interface FileRouteTypes {
     | '/notes'
     | '/pricing'
     | '/projects'
+    | '/showcase'
     | '/styles'
     | '/tasks'
     | '/team'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/notes'
     | '/pricing'
     | '/projects'
+    | '/showcase'
     | '/styles'
     | '/tasks'
     | '/team'
@@ -269,6 +281,7 @@ export interface RootRouteChildren {
   NotesRoute: typeof NotesRoute
   PricingRoute: typeof PricingRoute
   ProjectsRoute: typeof ProjectsRoute
+  ShowcaseRoute: typeof ShowcaseRoute
   StylesRoute: typeof StylesRoute
   TasksRoute: typeof TasksRoute
   TeamRoute: typeof TeamRoute
@@ -370,6 +383,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/showcase': {
+      id: '/showcase'
+      path: '/showcase'
+      fullPath: '/showcase'
+      preLoaderRoute: typeof ShowcaseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/styles': {
       id: '/styles'
       path: '/styles'
@@ -429,6 +449,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotesRoute: NotesRoute,
   PricingRoute: PricingRoute,
   ProjectsRoute: ProjectsRoute,
+  ShowcaseRoute: ShowcaseRoute,
   StylesRoute: StylesRoute,
   TasksRoute: TasksRoute,
   TeamRoute: TeamRoute,
