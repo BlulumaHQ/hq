@@ -116,10 +116,11 @@ export const PRODUCTS: Product[] = [
       {
         client: "SBS Toy Shop（白老鼠）",
         status: "第一份報告完成（2026-12-02）",
-        result: "16 個發現，先做 3 件：聖誕節最後下單日、購物車湊免運推薦、信任標示。",
+        result:
+          "16 個發現。12/2 已上線：購物車湊免運推薦、信任標示、庫存狀態、新品訂閱、截止日系統（等 Yu-Wei 給日期）。",
       },
     ],
-    next: "Sony 確認報告格式；SBS 先改前 3 件事，30 天後再量數字。",
+    next: "等 Yu-Wei 給聖誕節截止日；1 月初用 Shopify 數據量改善前後。",
   },
   {
     id: "housvis",
