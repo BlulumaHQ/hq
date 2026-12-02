@@ -1,0 +1,12 @@
+repo: BlulumaHQ/project-command-center
+commit: 91f2ebde502aac890c3099c4e37ee8051c69038e
+tree: 09e3b639334227fdd1da8efec663259abafae891
+commit_time: 2026-12-02T12:32:35-07:00
+recorded_utc: 2026-12-02T19:32:50Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/46953109359
+message: Office: wrap wide departments onto extra desk lines on phones; 展示模式 ?lang=en English labels
+files:
+   src/components/OverseerOffice.tsx | 92 +++++++++++++++++++++++++--------------
+   src/data/showcase.ts              |  8 ++++
+   src/routes/showcase.tsx           |  9 ++--
+   3 files changed, 74 insertions(+), 35 deletions(-)
