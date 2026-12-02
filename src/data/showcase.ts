@@ -20,6 +20,14 @@ export const SHOWCASE_DEPARTMENTS: DepartmentRow[] = [
   dept("finance", 10, "財務部", "post", "ledger", 10),
 ];
 
+const DEPT_EN: Record<string, string> = {
+  hq: "Head Office", research: "Research", product: "Product", qa: "Quality", security: "Security", legal: "Legal",
+  marketing: "Marketing", sales: "Sales", support: "Support", success: "Client Success", finance: "Finance",
+};
+/** English labels for ?lang=en (the English website's screenshot). */
+export const showcaseDepartments = (lang: "zh" | "en") =>
+  lang === "en" ? SHOWCASE_DEPARTMENTS.map((d) => ({ ...d, name_zh: DEPT_EN[d.id] ?? d.name_zh })) : SHOWCASE_DEPARTMENTS;
+
 // [id, name, name_zh, avatar, department]
 const TEAM: [string, string, string, string, string][] = [
   ["atlas", "Atlas", "阿特", "atlas", "hq"], ["memo", "Memo", "小憶", "memo", "hq"], ["worker", "Bolt", "執行員", "bolt", "hq"],

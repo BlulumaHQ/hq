@@ -178,8 +178,16 @@ const ZONE_H = ZONE_HEAD + DESK_H + 8;
 const GAP = 12;
 const WALL_H = 92;
 const LOUNGE_W = 320;
+/** Extra height per additional line of desks when a department is wider than the office (phones). */
+const LINE_H = DESK_H + 6;
 
-interface ZoneBox { dept: DepartmentRow | null; x: number; y: number; w: number; members: AgentRow[] }
+export type OfficeLang = "zh" | "en";
+const LABELS = {
+  zh: { working: "上班中", done: "今天完成", approve: "等你批准", people: (n: number) => `${n} 人`, soon: "籌備中", lounge: "茶水間", coffee: "咖啡", printer: "印表機" },
+  en: { working: "On duty", done: "Done today", approve: "Needs approval", people: (n: number) => `${n}`, soon: "Coming soon", lounge: "Lounge", coffee: "Coffee", printer: "Printer" },
+} as const;
+
+interface ZoneBox { dept: DepartmentRow | null; x: number; y: number; w: number; h: number; members: AgentRow[]; lines: AgentRow[][] }
 interface Spot { x: number; y: number } // bottom-centre of a standing robot
 interface DeskBox { x: number; y: number; w: number; stand: Spot; front: Spot }
 
@@ -189,10 +197,22 @@ export function officeLayout(departments: DepartmentRow[], agents: AgentRow[], W
   const items = order.map((dept) => {
     const members = agents.filter((a) => a.department_id === dept.id)
       .sort((a, b) => Number(b.is_manager) - Number(a.is_manager) || a.sort - b.sort);
-    const inner = members.length ? members.reduce((t, a) => t + (a.is_manager ? DESK_W_BIG : DESK_W), 0) : DESK_W;
-    return { dept: dept as DepartmentRow | null, members, w: inner + ZONE_PAD * 2 };
+    // a department wider than the office (e.g. 10 desks on a phone) wraps its desks onto extra lines
+    const maxInner = W - ZONE_PAD * 2;
+    const lines: AgentRow[][] = [];
+    let line: AgentRow[] = []; let lw = 0;
+    for (const a of members) {
+      const dw = a.is_manager ? DESK_W_BIG : DESK_W;
+      if (line.length && lw + dw > maxInner) { lines.push(line); line = []; lw = 0; }
+      line.push(a); lw += dw;
+    }
+    if (line.length) lines.push(line);
+    const widths = lines.map((l) => l.reduce((t, a) => t + (a.is_manager ? DESK_W_BIG : DESK_W), 0));
+    const inner = widths.length ? Math.max(...widths) : DESK_W;
+    const h = ZONE_H + Math.max(0, lines.length - 1) * LINE_H;
+    return { dept: dept as DepartmentRow | null, members, lines, w: inner + ZONE_PAD * 2, h };
   });
-  items.push({ dept: null, members: [], w: LOUNGE_W });
+  items.push({ dept: null, members: [], lines: [], w: LOUNGE_W, h: ZONE_H });
   const rows: (typeof items)[] = [];
   let row: typeof items = [];
   let used = 0;
@@ -204,29 +224,33 @@ export function officeLayout(departments: DepartmentRow[], agents: AgentRow[], W
   }
   if (row.length) rows.push(row);
   const zones: ZoneBox[] = [];
-  rows.forEach((r, ri) => {
+  let y = WALL_H + GAP;
+  for (const r of rows) {
     const base = r.reduce((t, it) => t + it.w, 0) + GAP * (r.length - 1);
     const extra = (W - base) / r.length;
+    const rowH = Math.max(...r.map((it) => it.h));
     let x = 0;
-    const y = WALL_H + GAP + ri * (ZONE_H + GAP);
-    for (const it of r) { zones.push({ dept: it.dept, members: it.members, x, y, w: it.w + extra }); x += it.w + extra + GAP; }
-  });
-  const H = WALL_H + GAP + rows.length * (ZONE_H + GAP) - GAP;
+    for (const it of r) { zones.push({ dept: it.dept, members: it.members, lines: it.lines, x, y, w: it.w + extra, h: rowH }); x += it.w + extra + GAP; }
+    y += rowH + GAP;
+  }
+  const H = y - GAP;
   const desks = new Map<string, DeskBox>();
   let lounge: ZoneBox | undefined;
   for (const z of zones) {
     if (!z.dept) { lounge = z; continue; }
-    const inner = z.members.reduce((t, a) => t + (a.is_manager ? DESK_W_BIG : DESK_W), 0);
-    let x = z.x + (z.w - inner) / 2;
-    for (const a of z.members) {
-      const w = a.is_manager ? DESK_W_BIG : DESK_W;
-      const y = z.y + ZONE_HEAD;
-      desks.set(a.id, { x, y, w, stand: { x: x + w * 0.82, y: y + DESK_H }, front: { x: x + w / 2, y: y + DESK_H + 2 } });
-      x += w;
-    }
+    z.lines.forEach((ln, li) => {
+      const inner = ln.reduce((t, a) => t + (a.is_manager ? DESK_W_BIG : DESK_W), 0);
+      let x = z.x + (z.w - inner) / 2;
+      const y = z.y + ZONE_HEAD + li * LINE_H;
+      for (const a of ln) {
+        const w = a.is_manager ? DESK_W_BIG : DESK_W;
+        desks.set(a.id, { x, y, w, stand: { x: x + w * 0.82, y: y + DESK_H }, front: { x: x + w / 2, y: y + DESK_H + 2 } });
+        x += w;
+      }
+    });
   }
-  const coffee: Spot = lounge ? { x: lounge.x + lounge.w * 0.56, y: lounge.y + ZONE_H - 8 } : { x: W - 60, y: H - 8 };
-  const printer: Spot = lounge ? { x: lounge.x + lounge.w * 0.8, y: lounge.y + ZONE_H - 8 } : { x: W - 30, y: H - 8 };
+  const coffee: Spot = lounge ? { x: lounge.x + lounge.w * 0.56, y: lounge.y + lounge.h - 8 } : { x: W - 60, y: H - 8 };
+  const printer: Spot = lounge ? { x: lounge.x + lounge.w * 0.8, y: lounge.y + lounge.h - 8 } : { x: W - 30, y: H - 8 };
   return { zones, desks, H, coffee, printer };
 }
 type Layout = ReturnType<typeof officeLayout>;
@@ -327,10 +351,11 @@ function WallScreen({ title, value, tone, points }: { title: string; value: stri
   );
 }
 
-function Lounge({ z }: { z: ZoneBox }) {
+function Lounge({ z, lang }: { z: ZoneBox; lang: OfficeLang }) {
+  const T = LABELS[lang];
   return (
-    <div className="absolute rounded-2xl border border-white/[0.07] bg-white/[0.025]" style={{ left: z.x, top: z.y, width: z.w, height: ZONE_H }} aria-hidden="true">
-      <span className="absolute left-3 top-1.5 text-[14px] font-semibold text-slate-300">茶水間</span>
+    <div className="absolute rounded-2xl border border-white/[0.07] bg-white/[0.025]" style={{ left: z.x, top: z.y, width: z.w, height: z.h }} aria-hidden="true">
+      <span className="absolute left-3 top-1.5 text-[14px] font-semibold text-slate-300">{T.lounge}</span>
       <svg viewBox="0 0 120 70" className="absolute" style={{ left: "4%", bottom: 18, width: Math.min(150, z.w * 0.36) }}>
         <rect x="4" y="18" width="112" height="40" rx="12" fill="#3E4C9A" />
         <rect x="14" y="10" width="44" height="30" rx="9" fill="#5568C9" /><rect x="62" y="10" width="44" height="30" rx="9" fill="#5568C9" />
@@ -349,8 +374,8 @@ function Lounge({ z }: { z: ZoneBox }) {
         <rect x="4" y="16" width="52" height="30" rx="5" fill="#64748B" /><rect x="12" y="4" width="36" height="14" rx="2" fill="#F8FAFC" />
         <rect x="10" y="24" width="40" height="4" rx="2" fill="#0B1020" /><circle cx="48" cy="38" r="2.5" fill="#22D3EE" />
       </svg>
-      <span className="absolute text-[11px] text-slate-500" style={{ left: "58%", bottom: 54 }}>咖啡</span>
-      <span className="absolute text-[11px] text-slate-500" style={{ right: "7%", bottom: 58 }}>印表機</span>
+      <span className="absolute text-[11px] text-slate-500" style={{ left: "58%", bottom: 54 }}>{T.coffee}</span>
+      <span className="absolute text-[11px] text-slate-500" style={{ right: "7%", bottom: 58 }}>{T.printer}</span>
     </div>
   );
 }
@@ -370,10 +395,13 @@ export interface OverseerProps {
   onPick: (a: AgentRow, s: Station) => void;
   /** Max height (px) the office may take on wide screens, so the whole office fits without scrolling. */
   maxHeight?: number | undefined;
+  /** Label language for the wall, zones and lounge (展示模式 English screenshots). Default zh. */
+  lang?: OfficeLang;
 }
 
 /** The whole office, laid out in design units and scaled to fit the width (and height on desktop). */
-export function OverseerOffice({ departments, agents, lastRunOf, runs, waitingStations, busyStations, reviewCount, talkingId, onPick, maxHeight }: OverseerProps) {
+export function OverseerOffice({ departments, agents, lastRunOf, runs, waitingStations, busyStations, reviewCount, talkingId, onPick, maxHeight, lang = "zh" }: OverseerProps) {
+  const T = LABELS[lang];
   const wrap = useRef<HTMLDivElement>(null);
   const [cw, setCw] = useState(0);
   useLayoutEffect(() => {
@@ -435,21 +463,21 @@ export function OverseerOffice({ departments, agents, lastRunOf, runs, waitingSt
       <div className="relative mx-auto" style={{ width: (W + PAD * 2) * scale, height: (L.H + PAD * 2) * scale }}>
         <div className="absolute left-0 top-0 origin-top-left" style={{ width: W, height: L.H, transform: `scale(${scale}) translate(${PAD}px, ${PAD}px)` }}>
           <div className="absolute left-0 right-0 top-0 grid grid-cols-3 gap-3" style={{ height: WALL_H }}>
-            <WallScreen title="上班中" value={`${working}/${agents.length}`} tone="#7DD3FC" />
-            <WallScreen title="今天完成" value={String(day.length)} tone="#F472B6" points={hourly} />
-            <WallScreen title="等你批准" value={String(reviewCount)} tone="#F5B83D" />
+            <WallScreen title={T.working} value={`${working}/${agents.length}`} tone="#7DD3FC" />
+            <WallScreen title={T.done} value={String(day.length)} tone="#F472B6" points={hourly} />
+            <WallScreen title={T.approve} value={String(reviewCount)} tone="#F5B83D" />
           </div>
 
           {L.zones.map((z) => z.dept ? (
-            <div key={z.dept.id} className="absolute rounded-2xl border border-white/[0.07] bg-white/[0.025]" style={{ left: z.x, top: z.y, width: z.w, height: ZONE_H }}>
+            <div key={z.dept.id} className="absolute rounded-2xl border border-white/[0.07] bg-white/[0.025]" style={{ left: z.x, top: z.y, width: z.w, height: z.h }}>
               <span className="absolute left-3 top-1.5 flex items-center gap-1.5 text-[14px] font-semibold text-slate-300">
-                {z.dept.name_zh}<span className="text-[12px] font-normal text-slate-500">{z.members.length ? `${z.members.length} 人` : "籌備中"}</span>
+                {z.dept.name_zh}<span className="text-[12px] font-normal text-slate-500">{z.members.length ? T.people(z.members.length) : T.soon}</span>
               </span>
               {z.members.length === 0 && (
-                <div className="absolute left-1/2 -translate-x-1/2 rounded-md bg-[#B08D5B] px-3 text-[12px] font-semibold leading-7 text-[#3D2B12]" style={{ top: ZONE_HEAD + 80 }}>籌備中</div>
+                <div className="absolute left-1/2 -translate-x-1/2 rounded-md bg-[#B08D5B] px-3 text-[12px] font-semibold leading-7 text-[#3D2B12]" style={{ top: ZONE_HEAD + 80 }}>{T.soon}</div>
               )}
             </div>
-          ) : <Lounge key="lounge" z={z} />)}
+          ) : <Lounge key="lounge" z={z} lang={lang} />)}
 
           {agents.map((a) => {
             const d = L.desks.get(a.id);
