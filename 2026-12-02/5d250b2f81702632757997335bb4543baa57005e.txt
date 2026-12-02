@@ -1,0 +1,12 @@
+repo: BlulumaHQ/project-command-center
+commit: 5d250b2f81702632757997335bb4543baa57005e
+tree: 40935a3960a6033ee944f51a8bf84cd89b1419db
+commit_time: 2026-12-02T07:18:12-07:00
+recorded_utc: 2026-12-02T14:18:41Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/46901073585
+message: 晨報決策卡：「看不懂？」白話說明 + 意見欄可單獨送出
+files:
+   src/data/autopilot.ts      | 36 ++++++++++++++++++--
+   src/routes/morning.tsx     | 82 ++++++++++++++++++++++++++++++++++++++++------
+   src/test/autopilot.test.ts | 15 ++++++++-
+   3 files changed, 120 insertions(+), 13 deletions(-)
