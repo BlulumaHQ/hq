@@ -1,0 +1,13 @@
+repo: BlulumaHQ/project-command-center
+commit: 4ae4fd45b7a0e6dee6ac1a197618d950d1e00172
+tree: 3e33b6ec83c892aa8833d25b08fed5859639344d
+commit_time: 2026-12-02T12:19:18-07:00
+recorded_utc: 2026-12-02T19:20:02Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/46950511588
+message: HQ 展示模式: public /showcase office with snapshot data only
+files:
+   src/data/showcase.ts    | 63 +++++++++++++++++++++++++++++++++++++++++++++++++
+   src/routeTree.gen.ts    | 21 +++++++++++++++++
+   src/routes/__root.tsx   |  4 ++--
+   src/routes/showcase.tsx | 30 +++++++++++++++++++++++
+   4 files changed, 116 insertions(+), 2 deletions(-)
