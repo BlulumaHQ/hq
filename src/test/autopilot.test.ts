@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { choiceLabel, runHealth, undoPlan, type ProposalRow, type RunRow } from "@/data/autopilot";
+import { choiceLabel, runHealth, undoPlan, noteState, type ProposalRow, type RunRow } from "@/data/autopilot";
 import { normalizeAgentStatus } from "@/data/store";
 
 const run = (p: Partial<RunRow>): RunRow => ({ id: "r", agent_id: "memo", summary: "", outcome: "ok", created_at: "2026-11-26T09:10:00Z", started_at: "2026-11-26T09:07:00Z", finished_at: "2026-11-26T09:40:00Z", task_ids: [], model: null, error: null, ...p });
@@ -42,5 +42,18 @@ describe("morning report undo", () => {
   it("labels the chosen option", () => {
     expect(choiceLabel(base)).toBe("B · 回訪率");
     expect(choiceLabel({ ...base, choice: "skip" })).toBe("先不要");
+  });
+});
+
+describe("noteState", () => {
+  it("none without a standalone note", () => {
+    expect(noteState({ sony_note: "x", note_at: null, note_reply: null, note_reply_at: null })).toBe("none");
+  });
+  it("waiting until the AI replies after the note", () => {
+    expect(noteState({ sony_note: "看不懂", note_at: "2026-12-02T15:00:00Z", note_reply: null, note_reply_at: null })).toBe("waiting");
+    expect(noteState({ sony_note: "看不懂", note_at: "2026-12-02T15:00:00Z", note_reply: "舊回覆", note_reply_at: "2026-12-02T14:00:00Z" })).toBe("waiting");
+  });
+  it("replied once the reply is newer", () => {
+    expect(noteState({ sony_note: "看不懂", note_at: "2026-12-02T15:00:00Z", note_reply: "白話版…", note_reply_at: "2026-12-02T22:00:00Z" })).toBe("replied");
   });
 });

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ChevronDown, CircleCheck, ExternalLink, Pause, Play, TriangleAlert, Undo2, X } from "lucide-react";
+import { Check, ChevronDown, CircleCheck, CircleHelp, ExternalLink, MessageSquare, Pause, Play, Send, TriangleAlert, Undo2, X } from "lucide-react";
 import { useState } from "react";
-import { choiceLabel, useAutopilot, type ProposalRow } from "@/data/autopilot";
+import { ASK_EXPLAIN, choiceLabel, noteState, useAutopilot, type ProposalRow } from "@/data/autopilot";
 import { useStore } from "@/data/store";
 import { requireSignedIn } from "@/lib/auth";
 import { relativeActivityTime } from "@/data/mapping";
@@ -38,16 +38,67 @@ function Section({ title, count, children }: { title: string; count?: number; ch
   );
 }
 
+type SendNote = (note: string) => Promise<boolean>;
+
+/** 「看不懂？」: the plain-language explanation. No explanation yet → one tap asks the AI for one. */
+function ExplainPanel({ p, onSendNote }: { p: ProposalRow; onSendNote: SendNote }) {
+  const asked = p.sony_note === ASK_EXPLAIN && noteState(p) === "waiting";
+  return (
+    <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm leading-relaxed">
+      {p.explain ? <p className="whitespace-pre-line">{p.explain}</p> : (
+        <div className="space-y-2">
+          <p className="text-muted-foreground">這張卡還沒有白話說明。</p>
+          {asked ? <p className="text-xs text-muted-foreground">已經請 AI 解釋了，下一班會寫在這裡。</p>
+            : <Button variant="outline" className="h-10 w-full" onClick={() => void onSendNote(ASK_EXPLAIN)}>請 AI 用白話再解釋一次</Button>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Sony's own note and the AI's reply, shown on the card. */
+function NoteThread({ p }: { p: ProposalRow }) {
+  const st = noteState(p);
+  if (st === "none") return null;
+  return (
+    <div className="mt-3 space-y-1.5 rounded-xl bg-muted p-3 text-sm">
+      <p><span className="font-medium">你的意見：</span>{p.sony_note}</p>
+      {st === "replied" ? <p className="whitespace-pre-line"><span className="font-medium text-primary">AI 回覆：</span>{p.note_reply}</p>
+        : <p className="text-xs text-muted-foreground">AI 下一班（2:41 或 14:41）會在這裡回你。</p>}
+    </div>
+  );
+}
+
+/** Note box with its own 送出 button: a note never needs an option picked first. */
+function NoteBox({ onSendNote, onClose, note, setNote }: { onSendNote: SendNote; onClose: () => void; note: string; setNote: (v: string) => void }) {
+  const [sending, setSending] = useState(false);
+  return (
+    <div className="mt-3 space-y-2">
+      <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="例如：看不懂、想改成別的做法、先問我某件事……" autoFocus />
+      <div className="flex gap-2">
+        <Button className="h-10 flex-1" disabled={!note.trim() || sending} onClick={async () => { setSending(true); const ok = await onSendNote(note); setSending(false); if (ok) { setNote(""); onClose(); } }}><Send className="h-4 w-4" />送出意見</Button>
+        <Button variant="outline" className="h-10" onClick={onClose}>取消</Button>
+      </div>
+      <p className="text-xs text-muted-foreground">不用先選方案。之後選方案時，這段意見也會一起記下來。</p>
+    </div>
+  );
+}
+
 /** Tapping an option only selects it; nothing is saved until 「確定」 is pressed. */
-function DecisionCard({ p, projectName, onAnswer }: { p: ProposalRow; projectName?: string | undefined; onAnswer: (choice: string, note: string) => void }) {
+function DecisionCard({ p, projectName, onAnswer, onSendNote }: { p: ProposalRow; projectName?: string | undefined; onAnswer: (choice: string, note: string) => void; onSendNote: SendNote }) {
   const [note, setNote] = useState("");
   const [writing, setWriting] = useState(false);
+  const [help, setHelp] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const pickedOption = p.options.find((o) => o.key === picked);
   return (
     <article className="panel p-4 sm:p-5">
       {projectName && <p className="text-xs font-medium text-muted-foreground">{projectName}</p>}
-      <h3 className="mt-1 font-semibold leading-snug">{p.question}</h3>
+      <div className="mt-1 flex items-start gap-2">
+        <h3 className="min-w-0 flex-1 font-semibold leading-snug">{p.question}</h3>
+        <Button variant={help ? "secondary" : "outline"} size="sm" className="h-9 shrink-0" onClick={() => setHelp((v) => !v)} aria-expanded={help}><CircleHelp className="h-4 w-4" />看不懂？</Button>
+      </div>
+      {help && <ExplainPanel p={p} onSendNote={onSendNote} />}
       {p.reason && <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{p.reason}</p>}
       <div className="mt-3 grid gap-2" role="radiogroup" aria-label={p.question}>
         {p.options.map((o) => {
@@ -65,7 +116,8 @@ function DecisionCard({ p, projectName, onAnswer }: { p: ProposalRow; projectNam
           );
         })}
       </div>
-      {writing && <Textarea className="mt-3" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="給主管的意見（選了方案後一起送出）" autoFocus />}
+      <NoteThread p={p} />
+      {writing && <NoteBox note={note} setNote={setNote} onSendNote={onSendNote} onClose={() => setWriting(false)} />}
       {picked ? (
         <div className="mt-3 rounded-xl bg-muted p-3">
           <p className="text-sm">確定要選 <span className="font-semibold">{picked === "skip" ? "先不要" : `${pickedOption?.key} · ${pickedOption?.label}`}</span> 嗎？</p>
@@ -74,9 +126,9 @@ function DecisionCard({ p, projectName, onAnswer }: { p: ProposalRow; projectNam
             <Button variant="outline" className="h-10 flex-1" onClick={() => setPicked(null)}>取消</Button>
           </div>
         </div>
-      ) : (
+      ) : !writing && (
         <div className="mt-3 flex gap-2">
-          <Button variant="ghost" className="h-10 flex-1" onClick={() => setWriting((v) => !v)}>{writing ? "收起意見" : "寫意見"}</Button>
+          <Button variant="ghost" className="h-10 flex-1" onClick={() => setWriting(true)}><MessageSquare className="h-4 w-4" />寫意見</Button>
           <Button variant="ghost" className="h-10 flex-1 text-muted-foreground" onClick={() => setPicked("skip")}>先不要</Button>
         </div>
       )}
@@ -85,20 +137,30 @@ function DecisionCard({ p, projectName, onAnswer }: { p: ProposalRow; projectNam
 }
 
 /** 做完了嗎？ row: ✓ / ✗ only arm the answer; 「確定」 saves it. */
-function ConfirmRow({ p, onAnswer }: { p: ProposalRow; onAnswer: (choice: string) => void }) {
+function ConfirmRow({ p, onAnswer, onSendNote }: { p: ProposalRow; onAnswer: (choice: string) => void; onSendNote: SendNote }) {
   const [armed, setArmed] = useState<"yes" | "no" | null>(null);
+  const [help, setHelp] = useState(false);
+  const [writing, setWriting] = useState(false);
+  const [note, setNote] = useState("");
   return (
     <div className="p-3">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium leading-snug">{p.question.replace(/做完了嗎？?$/, "")}</p>
           {p.reason && <p className="mt-0.5 text-xs text-muted-foreground">{p.reason}</p>}
+          <div className="mt-1 flex gap-3 text-xs">
+            <button type="button" className="inline-flex min-h-8 items-center gap-1 text-primary" onClick={() => setHelp((v) => !v)} aria-expanded={help}><CircleHelp className="h-3.5 w-3.5" />看不懂？</button>
+            <button type="button" className="inline-flex min-h-8 items-center gap-1 text-muted-foreground" onClick={() => setWriting((v) => !v)}><MessageSquare className="h-3.5 w-3.5" />寫意見</button>
+          </div>
         </div>
         {!armed && <>
           <Button size="icon" variant="outline" className="h-11 w-11 shrink-0" aria-label="做完了" onClick={() => setArmed("yes")}><Check className="h-5 w-5" /></Button>
           <Button size="icon" variant="ghost" className="h-11 w-11 shrink-0" aria-label="還沒" onClick={() => setArmed("no")}><X className="h-5 w-5" /></Button>
         </>}
       </div>
+      {help && <ExplainPanel p={p} onSendNote={onSendNote} />}
+      <NoteThread p={p} />
+      {writing && <NoteBox note={note} setNote={setNote} onSendNote={onSendNote} onClose={() => setWriting(false)} />}
       {armed && (
         <div className="mt-2 flex items-center gap-2 rounded-xl bg-muted p-2.5">
           <p className="flex-1 text-sm">確定是「<span className="font-semibold">{armed === "yes" ? "做完了" : "還沒"}</span>」？</p>
@@ -149,14 +211,14 @@ function MorningPage() {
 
       {ap.decisions.length > 0 && (
         <Section title="要你決定" count={ap.decisions.length}>
-          {ap.decisions.map((p) => <DecisionCard key={p.id} p={p} projectName={nameOf(p.project_id)} onAnswer={(c, n) => void ap.answer(p, c, n)} />)}
+          {ap.decisions.map((p) => <DecisionCard key={p.id} p={p} projectName={nameOf(p.project_id)} onAnswer={(c, n) => void ap.answer(p, c, n)} onSendNote={(n) => ap.sendNote(p, n)} />)}
         </Section>
       )}
 
       {ap.confirms.length > 0 && (
         <Section title="做完了嗎？" count={ap.confirms.length}>
           <div className="panel divide-y divide-border">
-            {ap.confirms.map((p) => <ConfirmRow key={p.id} p={p} onAnswer={(c) => void ap.answer(p, c)} />)}
+            {ap.confirms.map((p) => <ConfirmRow key={p.id} p={p} onAnswer={(c) => void ap.answer(p, c)} onSendNote={(n) => ap.sendNote(p, n)} />)}
           </div>
         </Section>
       )}

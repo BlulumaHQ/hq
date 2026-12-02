@@ -10,7 +10,21 @@ export interface ProposalRow {
   options: ProposalOption[]; recommended: string | null; reason: string | null; task_ids: string[] | null;
   choice: string | null; sony_note: string | null; status: "open" | "answered" | "expired";
   created_at: string; answered_at: string | null;
+  /** 白話說明：這是什麼、錢誰付給誰、選了會怎樣（「看不懂？」打開看）。 */
+  explain?: string | null;
+  /** Sony 單獨送出意見的時間（不用先選方案）。 */
+  note_at?: string | null;
+  note_reply?: string | null; note_reply_at?: string | null;
 }
+
+/** Pure helper: has the AI answered Sony's latest note yet? Exported for tests. */
+export function noteState(p: Pick<ProposalRow, "sony_note" | "note_at" | "note_reply" | "note_reply_at">) {
+  if (!p.sony_note || !p.note_at) return "none" as const;
+  if (p.note_reply && p.note_reply_at && Date.parse(p.note_reply_at) >= Date.parse(p.note_at)) return "replied" as const;
+  return "waiting" as const;
+}
+
+export const ASK_EXPLAIN = "看不懂，請用白話再解釋一次：這是什麼、錢誰付給誰、每個選項選了會怎樣。";
 export interface AutopilotSettings {
   paused: boolean; daily_task_cap: number; max_decisions_per_day: number; followup_days: number;
   busy_projects: string[]; goal_projects: string[];
@@ -71,9 +85,9 @@ export function useAutopilot() {
 
   const answer = async (p: ProposalRow, choice: string, note = "") => {
     const nowIso = new Date().toISOString();
-    client.setQueryData<ProposalRow[]>(key("proposals"), (list) => (list ?? []).map((x) => x.id === p.id ? { ...x, status: "answered", choice, sony_note: note || null, answered_at: nowIso } : x));
+    client.setQueryData<ProposalRow[]>(key("proposals"), (list) => (list ?? []).map((x) => x.id === p.id ? { ...x, status: "answered", choice, sony_note: note || p.sony_note || null, answered_at: nowIso } : x));
     try {
-      const { error } = await supabase.from("pcc_proposals").update({ status: "answered", choice, sony_note: note || null, answered_at: nowIso }).eq("id", p.id).eq("status", "open");
+      const { error } = await supabase.from("pcc_proposals").update({ status: "answered", choice, sony_note: note || p.sony_note || null, answered_at: nowIso }).eq("id", p.id).eq("status", "open");
       if (error) throw error;
       const ids = p.task_ids ?? [];
       if (p.kind === "confirm_done") {
@@ -91,6 +105,23 @@ export function useAutopilot() {
       toast.success(p.kind === "confirm_done" ? (choice === "yes" ? "已標完成" : "好，繼續追") : "收到，AI 會照這個方向做");
     } catch (e) {
       toast.error(`儲存失敗：${e instanceof Error ? e.message : String(e)}`);
+    } finally { refresh(); }
+  };
+
+  /** Send a note on its own, without picking an option. The card stays open; the next Bolt shift replies in note_reply. */
+  const sendNote = async (p: ProposalRow, note: string) => {
+    const text = note.trim();
+    if (!text) return false;
+    const nowIso = new Date().toISOString();
+    client.setQueryData<ProposalRow[]>(key("proposals"), (list) => (list ?? []).map((x) => x.id === p.id ? { ...x, sony_note: text, note_at: nowIso } : x));
+    try {
+      const { error } = await supabase.from("pcc_proposals").update({ sony_note: text, note_at: nowIso }).eq("id", p.id).eq("status", "open");
+      if (error) throw error;
+      toast.success("意見送出了，AI 下一班會在卡片上回你");
+      return true;
+    } catch (e) {
+      toast.error(`送出失敗：${e instanceof Error ? e.message : String(e)}`);
+      return false;
     } finally { refresh(); }
   };
 
@@ -127,6 +158,7 @@ export function useAutopilot() {
     settings,
     setPaused,
     answer,
+    sendNote,
     undo,
     decisions: proposals.filter((p) => p.status === "open" && p.kind === "decision"),
     confirms: proposals.filter((p) => p.status === "open" && p.kind === "confirm_done"),
