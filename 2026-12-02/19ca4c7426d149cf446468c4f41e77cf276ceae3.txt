@@ -1,0 +1,15 @@
+repo: BlulumaHQ/project-command-center
+commit: 19ca4c7426d149cf446468c4f41e77cf276ceae3
+tree: 273f4045d732dbfafa2600d14d96f384d6777cdb
+commit_time: 2026-12-02T06:04:54-07:00
+recorded_utc: 2026-12-02T13:05:09Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/46887700963
+message: Add 產品庫 mode to the pricing page
+files:
+   src/components/AppShell.tsx      |   2 +-
+   src/components/ProductsPanel.tsx | 192 +++++++++++++++++++++++++++++
+   src/data/products.ts             | 229 ++++++++++++++++++++++++++++++++++
+   src/routes/pricing.tsx           | 256 ++++++++++++++++++++-------------------
+   src/test/products-panel.test.tsx |  13 ++
+   src/test/products.test.ts        |  25 ++++
+   6 files changed, 594 insertions(+), 123 deletions(-)
