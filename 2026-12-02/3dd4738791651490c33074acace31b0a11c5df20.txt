@@ -1,0 +1,10 @@
+repo: BlulumaHQ/project-command-center
+commit: 3dd4738791651490c33074acace31b0a11c5df20
+tree: 6ed56d8fa392df706c5de695b83a46e255efbe9a
+commit_time: 2026-12-02T07:13:26-07:00
+recorded_utc: 2026-12-02T14:13:45Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/46900123809
+message: 產品庫: Shopify 轉換健檢 → 白老鼠測試中, SBS first report done
+files:
+   src/data/products.ts | 21 ++++++++++++++-------
+   1 file changed, 14 insertions(+), 7 deletions(-)
