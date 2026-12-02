@@ -1,0 +1,10 @@
+repo: BlulumaHQ/project-command-center
+commit: 281541076fd5e950444d19514a77160e077c4a4e
+tree: 1007f8b3543e2495699be6caea844f4480f9d422
+commit_time: 2026-12-02T07:29:10-07:00
+recorded_utc: 2026-12-02T14:29:28Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/46903140666
+message: 產品庫: SBS 轉換改善已上線
+files:
+   src/data/products.ts | 5 +++--
+   1 file changed, 3 insertions(+), 2 deletions(-)
