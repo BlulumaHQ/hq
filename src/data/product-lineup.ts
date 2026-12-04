@@ -80,6 +80,7 @@ export const LINEUP: LineupProduct[] = [
     stage: "live",
     pitch: "免費問卷漏斗，收 lead 接 Bluluma 提案",
     url: "https://score.bluluma.com",
+    projectId: "ai-readiness-quiz",
   },
 
   // ── 開發中 ──
@@ -90,6 +91,7 @@ export const LINEUP: LineupProduct[] = [
     stage: "building",
     pitch: "經紀的 AI 助理 + lead 漏斗 CRM",
     catalogId: "housvis",
+    projectId: "housvis",
   },
   {
     id: "realtor-ai-kit",
@@ -113,6 +115,7 @@ export const LINEUP: LineupProduct[] = [
     companies: ["bluluma"],
     stage: "building",
     pitch: "一人公司的 AI 老闆特助",
+    projectId: "bluluma-solo",
   },
   {
     id: "shinya-ai-team",
@@ -120,6 +123,7 @@ export const LINEUP: LineupProduct[] = [
     companies: ["shinya"],
     stage: "building",
     pitch: "現有公司的 AI 團隊 + 老闆每週儀表板",
+    projectId: "shinya-ai-team",
   },
   {
     id: "trucust",
@@ -128,6 +132,7 @@ export const LINEUP: LineupProduct[] = [
     stage: "building",
     pitch: "廣告 → 表單 → 預約 → AI 跟進",
     catalogId: "trucust",
+    projectId: "trucust",
   },
   {
     id: "spark-and-sold",
@@ -135,6 +140,7 @@ export const LINEUP: LineupProduct[] = [
     companies: ["bluluma"],
     stage: "building",
     pitch: "點子 → 數位產品 → 銷售頁 → 交付",
+    projectId: "spark-and-sold",
   },
   {
     id: "partner-program",
@@ -159,6 +165,7 @@ export const LINEUP: LineupProduct[] = [
     stage: "building",
     pitch: "旅遊記帳 / 分帳 app",
     url: "https://wayline.bluluma.com",
+    projectId: "wayline",
   },
   {
     id: "ai-backup",
@@ -182,6 +189,7 @@ export const LINEUP: LineupProduct[] = [
     companies: ["bluluma"],
     stage: "building",
     pitch: "手機開連結就有翻譯字幕",
+    projectId: "video-translator",
   },
 
   // ── 點子 ──
