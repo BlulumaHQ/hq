@@ -54,6 +54,21 @@
   --color-st-almost-fg: oklch(0.46 0.09 158);
   --color-st-almost-bar: oklch(0.56 0.13 155);
   --color-beige: oklch(0.955 0.02 85);
+  /* HQ 3.0 colour system (Dec 4 2026). Company colours never use red / yellow / green,
+     which are reserved for status. */
+  --color-co-bluluma: oklch(0.53 0.19 258);
+  --color-co-sonykun: oklch(0.52 0.2 300);
+  --color-co-swiftlift: oklch(0.58 0.22 352);
+  --color-co-swiftsite: oklch(0.6 0.11 215);
+  --color-co-shinya: oklch(0.52 0.09 60);
+  --color-sig-red: oklch(0.6 0.22 27);
+  --color-sig-red-bg: oklch(0.95 0.03 27);
+  --color-sig-yellow: oklch(0.78 0.16 82);
+  --color-sig-yellow-bg: oklch(0.96 0.05 90);
+  --color-sig-green: oklch(0.6 0.16 150);
+  --color-sig-green-bg: oklch(0.95 0.04 155);
+  --color-sig-grey: oklch(0.72 0.01 265);
+  --color-sig-grey-bg: oklch(0.95 0.004 265);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -166,6 +181,13 @@
 @layer base {
   * {
     border-color: var(--color-border);
+  }
+
+  /* HQ 3.0: one size up on tablets and desktops (Sony reads on a 23" screen). */
+  @media (min-width: 768px) {
+    html {
+      font-size: 17px;
+    }
   }
 
   body {

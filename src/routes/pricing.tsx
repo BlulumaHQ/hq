@@ -5,7 +5,6 @@ import { requireSignedIn } from "@/lib/auth";
 import { useClients, usePrices, type PriceRow } from "@/data/hq2";
 import { QuoteBuilder } from "@/components/QuoteBuilder";
 import { SalesKitPanel } from "@/components/SalesKitPanel";
-import { ProductsPanel } from "@/components/ProductsPanel";
 import { DataError, DataSkeleton } from "@/components/DataState";
 import { MASK, RevealButton } from "@/components/ui-bits";
 import { cn } from "@/lib/utils";
@@ -15,8 +14,8 @@ export const Route = createFileRoute("/pricing")({
   beforeLoad: requireSignedIn,
   head: () => ({
     meta: [
-      { title: "價目表 · 產品庫 · 報價 · Bluluma HQ" },
-      { name: "description", content: "各品牌內部價目表、可賣的產品庫，勾選項目直接出報價。" },
+      { title: "價目表 · 報價 · Bluluma HQ" },
+      { name: "description", content: "各品牌內部價目表，勾選項目直接出報價。" },
       { property: "og:title", content: "價目表 · Bluluma HQ" },
     ],
   }),
@@ -94,7 +93,7 @@ function CopyLink({ url }: { url: string }) {
 function PricingPage() {
   const prices = usePrices();
   const clients = useClients();
-  const [mode, setMode] = useState<"list" | "products" | "quote">("list");
+  const [mode, setMode] = useState<"list" | "quote">("list");
   const [tab, setTab] = useState<TabId>("bluluma");
   const [shown, setShown] = useState(false);
   const [partner, setPartner] = useState(false);
@@ -132,14 +131,12 @@ function PricingPage() {
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-            {mode === "list" ? "價目表" : mode === "products" ? "產品庫" : "報價"}
+            {mode === "list" ? "價目表" : "報價"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {mode === "list"
               ? "內部用 · 價錢預設隱藏"
-              : mode === "products"
-                ? "可以賣的產品：怎麼賣、怎麼安裝、誰裝了"
-                : "選公司 → 選客戶 → 勾項目 → 在 Gmail 開成草稿"}
+              : "選公司 → 選客戶 → 勾項目 → 在 Gmail 開成草稿"}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -151,7 +148,6 @@ function PricingPage() {
             {(
               [
                 ["list", "價目表"],
-                ["products", "產品庫"],
                 ["quote", "報價"],
               ] as const
             ).map(([id, label]) => (
@@ -181,9 +177,7 @@ function PricingPage() {
         </div>
       </header>
 
-      {mode === "products" ? (
-        <ProductsPanel shown={shown} />
-      ) : (
+      {
         <>
           <div
             role="tablist"
@@ -315,7 +309,7 @@ function PricingPage() {
             資料來源：Bluluma Group – Master Price List 2026（存在 HQ 資料庫，只有你登入看得到）。
           </p>
         </>
-      )}
+      }
     </div>
   );
 }

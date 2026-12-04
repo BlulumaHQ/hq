@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActRouteImport } from './routes/act'
 import { Route as BoardRouteImport } from './routes/board'
 import { Route as ClientsRouteImport } from './routes/clients'
+import { Route as CompaniesRouteImport } from './routes/companies'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as LogRouteImport } from './routes/log'
 import { Route as LoginRouteImport } from './routes/login'
@@ -21,6 +22,7 @@ import { Route as MonitorRouteImport } from './routes/monitor'
 import { Route as MorningRouteImport } from './routes/morning'
 import { Route as NotesRouteImport } from './routes/notes'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ShowcaseRouteImport } from './routes/showcase'
 import { Route as StylesRouteImport } from './routes/styles'
@@ -48,6 +50,11 @@ const BoardRoute = BoardRouteImport.update({
 const ClientsRoute = ClientsRouteImport.update({
   id: '/clients',
   path: '/clients',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompaniesRoute = CompaniesRouteImport.update({
+  id: '/companies',
+  path: '/companies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LearnRoute = LearnRouteImport.update({
@@ -88,6 +95,11 @@ const NotesRoute = NotesRouteImport.update({
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductsRoute = ProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -136,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/act': typeof ActRoute
   '/board': typeof BoardRoute
   '/clients': typeof ClientsRoute
+  '/companies': typeof CompaniesRoute
   '/learn': typeof LearnRoute
   '/log': typeof LogRoute
   '/login': typeof LoginRoute
@@ -144,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/morning': typeof MorningRoute
   '/notes': typeof NotesRoute
   '/pricing': typeof PricingRoute
+  '/products': typeof ProductsRoute
   '/projects': typeof ProjectsRoute
   '/showcase': typeof ShowcaseRoute
   '/styles': typeof StylesRoute
@@ -158,6 +172,7 @@ export interface FileRoutesByTo {
   '/act': typeof ActRoute
   '/board': typeof BoardRoute
   '/clients': typeof ClientsRoute
+  '/companies': typeof CompaniesRoute
   '/learn': typeof LearnRoute
   '/log': typeof LogRoute
   '/login': typeof LoginRoute
@@ -166,6 +181,7 @@ export interface FileRoutesByTo {
   '/morning': typeof MorningRoute
   '/notes': typeof NotesRoute
   '/pricing': typeof PricingRoute
+  '/products': typeof ProductsRoute
   '/projects': typeof ProjectsRoute
   '/showcase': typeof ShowcaseRoute
   '/styles': typeof StylesRoute
@@ -181,6 +197,7 @@ export interface FileRoutesById {
   '/act': typeof ActRoute
   '/board': typeof BoardRoute
   '/clients': typeof ClientsRoute
+  '/companies': typeof CompaniesRoute
   '/learn': typeof LearnRoute
   '/log': typeof LogRoute
   '/login': typeof LoginRoute
@@ -189,6 +206,7 @@ export interface FileRoutesById {
   '/morning': typeof MorningRoute
   '/notes': typeof NotesRoute
   '/pricing': typeof PricingRoute
+  '/products': typeof ProductsRoute
   '/projects': typeof ProjectsRoute
   '/showcase': typeof ShowcaseRoute
   '/styles': typeof StylesRoute
@@ -205,6 +223,7 @@ export interface FileRouteTypes {
     | '/act'
     | '/board'
     | '/clients'
+    | '/companies'
     | '/learn'
     | '/log'
     | '/login'
@@ -213,6 +232,7 @@ export interface FileRouteTypes {
     | '/morning'
     | '/notes'
     | '/pricing'
+    | '/products'
     | '/projects'
     | '/showcase'
     | '/styles'
@@ -227,6 +247,7 @@ export interface FileRouteTypes {
     | '/act'
     | '/board'
     | '/clients'
+    | '/companies'
     | '/learn'
     | '/log'
     | '/login'
@@ -235,6 +256,7 @@ export interface FileRouteTypes {
     | '/morning'
     | '/notes'
     | '/pricing'
+    | '/products'
     | '/projects'
     | '/showcase'
     | '/styles'
@@ -249,6 +271,7 @@ export interface FileRouteTypes {
     | '/act'
     | '/board'
     | '/clients'
+    | '/companies'
     | '/learn'
     | '/log'
     | '/login'
@@ -257,6 +280,7 @@ export interface FileRouteTypes {
     | '/morning'
     | '/notes'
     | '/pricing'
+    | '/products'
     | '/projects'
     | '/showcase'
     | '/styles'
@@ -272,6 +296,7 @@ export interface RootRouteChildren {
   ActRoute: typeof ActRoute
   BoardRoute: typeof BoardRoute
   ClientsRoute: typeof ClientsRoute
+  CompaniesRoute: typeof CompaniesRoute
   LearnRoute: typeof LearnRoute
   LogRoute: typeof LogRoute
   LoginRoute: typeof LoginRoute
@@ -280,6 +305,7 @@ export interface RootRouteChildren {
   MorningRoute: typeof MorningRoute
   NotesRoute: typeof NotesRoute
   PricingRoute: typeof PricingRoute
+  ProductsRoute: typeof ProductsRoute
   ProjectsRoute: typeof ProjectsRoute
   ShowcaseRoute: typeof ShowcaseRoute
   StylesRoute: typeof StylesRoute
@@ -318,6 +344,13 @@ declare module '@tanstack/react-router' {
       path: '/clients'
       fullPath: '/clients'
       preLoaderRoute: typeof ClientsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/companies': {
+      id: '/companies'
+      path: '/companies'
+      fullPath: '/companies'
+      preLoaderRoute: typeof CompaniesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/learn': {
@@ -374,6 +407,13 @@ declare module '@tanstack/react-router' {
       path: '/pricing'
       fullPath: '/pricing'
       preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products': {
+      id: '/products'
+      path: '/products'
+      fullPath: '/products'
+      preLoaderRoute: typeof ProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -440,6 +480,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActRoute: ActRoute,
   BoardRoute: BoardRoute,
   ClientsRoute: ClientsRoute,
+  CompaniesRoute: CompaniesRoute,
   LearnRoute: LearnRoute,
   LogRoute: LogRoute,
   LoginRoute: LoginRoute,
@@ -448,6 +489,7 @@ const rootRouteChildren: RootRouteChildren = {
   MorningRoute: MorningRoute,
   NotesRoute: NotesRoute,
   PricingRoute: PricingRoute,
+  ProductsRoute: ProductsRoute,
   ProjectsRoute: ProjectsRoute,
   ShowcaseRoute: ShowcaseRoute,
   StylesRoute: StylesRoute,

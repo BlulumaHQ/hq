@@ -13,7 +13,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { MobileTabBar, MobileTopBar, Sidebar } from "../components/AppShell";
+import { MobileTabBar, MobileTopBar, TopBar } from "../components/AppShell";
 import { Assistant } from "../components/Assistant";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { DataSkeleton } from "@/components/DataState";
@@ -149,12 +149,12 @@ function AppLayout() {
   const { user, ready } = useAuth();
   const signedIn = !loginPage && ready && Boolean(user);
   return <>
-      {signedIn && <Sidebar />}
+      {signedIn && <TopBar />}
       {signedIn && <MobileTopBar />}
       <Toaster position="top-center" />
-      <div className={signedIn ? "md:pl-60" : undefined}>
+      <div>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <main className={signedIn ? "mx-auto max-w-6xl px-4 pb-28 pt-5 sm:px-6 md:pb-16 md:pt-8 lg:px-10" : "mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8"}>
+        <main className={signedIn ? "mx-auto max-w-[1600px] px-4 pb-28 pt-5 sm:px-6 md:pb-16 md:pt-8 lg:px-10" : "mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8"}>
           {loginPage || (ready && user) ? <Outlet /> : <DataSkeleton />}
         </main>
         <footer className={signedIn ? "hidden border-t border-border py-6 text-center text-xs text-muted-foreground md:block" : "border-t border-border py-6 text-center text-xs text-muted-foreground"}>

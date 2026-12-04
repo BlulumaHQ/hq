@@ -1,7 +1,9 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Activity,
   Bot,
+  Building2,
+  ChevronDown,
   CircleDollarSign,
   ExternalLink,
   FolderKanban,
@@ -13,6 +15,7 @@ import {
   LogOut,
   Menu,
   NotebookPen,
+  Package,
   Palette,
   ScanFace,
   Sun,
@@ -34,29 +37,57 @@ type NavItem = {
   label: string;
   icon: ComponentType<{ className?: string }>;
   exact?: boolean;
+  /** Short label for the phone bottom bar. */
+  tab?: string;
 };
 
-/** Every HQ tab, in sidebar order. */
-export const NAV: NavItem[] = [
-  { to: "/morning", label: "晨報", icon: Sunrise },
-  { to: "/", label: "今日", icon: Sun, exact: true },
-  { to: "/projects", label: "專案", icon: FolderKanban },
-  { to: "/tasks", label: "任務", icon: ListChecks },
-  { to: "/notes", label: "隨手記", icon: NotebookPen },
-  { to: "/clients", label: "客戶", icon: Users },
-  { to: "/pricing", label: "價目表 · 產品 · 報價", icon: Tag },
-  { to: "/money", label: "財務", icon: CircleDollarSign },
-  { to: "/team", label: "AI 團隊", icon: Bot },
-  { to: "/board", label: "董事會", icon: Landmark },
-  { to: "/monitor", label: "監控", icon: Activity },
-  { to: "/learn", label: "學習", icon: GraduationCap },
-  { to: "/styles", label: "風格庫", icon: Palette },
-  { to: "/tools", label: "工具 & 手冊", icon: LayoutGrid },
-  { to: "/log", label: "紀錄", icon: History },
+/** Every HQ page, grouped for the HQ 3.0 top bar (Dec 4 2026). */
+export type NavGroup = { label: string; items: NavItem[] };
+export const NAV_GROUPS: NavGroup[] = [
+  { label: "晨報", items: [{ to: "/morning", label: "晨報", icon: Sunrise }] },
+  { label: "今日", items: [{ to: "/", label: "今日", icon: Sun, exact: true }] },
+  {
+    label: "公司",
+    items: [
+      { to: "/companies", label: "公司 KPI 週報", icon: Building2, tab: "公司" },
+      { to: "/money", label: "財務", icon: CircleDollarSign },
+      { to: "/pricing", label: "價目表 · 報價", icon: Tag },
+    ],
+  },
+  { label: "產品", items: [{ to: "/products", label: "產品", icon: Package }] },
+  {
+    label: "專案",
+    items: [
+      { to: "/projects", label: "專案", icon: FolderKanban },
+      { to: "/tasks", label: "任務", icon: ListChecks },
+      { to: "/notes", label: "隨手記", icon: NotebookPen },
+    ],
+  },
+  { label: "客戶", items: [{ to: "/clients", label: "客戶 · Leads", icon: Users }] },
+  {
+    label: "團隊",
+    items: [
+      { to: "/team", label: "AI 團隊", icon: Bot },
+      { to: "/board", label: "董事會", icon: Landmark },
+    ],
+  },
+  {
+    label: "工具",
+    items: [
+      { to: "/tools", label: "工具 & 手冊", icon: LayoutGrid },
+      { to: "/monitor", label: "監控", icon: Activity },
+      { to: "/styles", label: "風格庫", icon: Palette },
+      { to: "/learn", label: "學習", icon: GraduationCap },
+      { to: "/log", label: "紀錄", icon: History },
+    ],
+  },
 ];
 
+/** Flat list of every page (used by the phone 更多 sheet and other pages). */
+export const NAV: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
+
 /** Phone bottom bar: four tabs + 更多. */
-const MOBILE_TABS = ["/morning", "/", "/projects", "/clients"];
+const MOBILE_TABS = ["/", "/companies", "/products", "/projects"];
 
 /** Standalone apps that open in a new tab; `soon` ones are planned but not built. */
 const APPS: { name: string; url?: string; soon?: boolean }[] = [
@@ -127,8 +158,25 @@ function Logo({ className }: { className?: string }) {
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   return (
+    <div className="space-y-4">
+      {NAV_GROUPS.map((g) => (
+        <div key={g.label}>
+          {g.items.length > 1 && (
+            <p className="mb-1 px-3 text-xs font-semibold tracking-wide text-muted-foreground">
+              {g.label}
+            </p>
+          )}
+          <NavList items={g.items} {...(onNavigate ? { onNavigate } : {})} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
+  return (
     <ul className="space-y-0.5">
-      {NAV.map((n) => (
+      {items.map((n) => (
         <li key={n.to}>
           <Link
             to={n.to}
@@ -180,31 +228,102 @@ function AppLinks() {
   );
 }
 
-/** Desktop sidebar (md and up). */
-export function Sidebar() {
+function groupActive(g: NavGroup, path: string) {
+  return g.items.some((i) =>
+    i.exact ? path === i.to : path === i.to || path.startsWith(`${i.to}/`),
+  );
+}
+
+/** Desktop top bar (md and up): logo, grouped menus with hover/focus dropdowns, account menu. */
+export function TopBar() {
   const { busy, signOut } = useSignOut();
+  const path = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col gap-6 overflow-y-auto border-r border-border bg-card px-3 py-5 md:flex">
-      <Link to="/" className="px-3">
-        <Logo />
-      </Link>
-      <nav aria-label="HQ 分頁">
-        <NavLinks />
-      </nav>
-      <AppLinks />
-      <div className="mt-auto">
-        <FaceIdSetup />
+    <header className="sticky top-0 z-30 hidden border-b border-border bg-card/95 backdrop-blur md:block">
+      <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-6 px-6 lg:px-10">
+        <Link to="/" className="shrink-0">
+          <Logo className="h-12" />
+        </Link>
+        <nav aria-label="HQ 分頁" className="flex min-w-0 flex-1 items-center gap-1">
+          {NAV_GROUPS.map((g) => {
+            const active = groupActive(g, path);
+            const base = cn(
+              "flex h-10 items-center gap-1 whitespace-nowrap rounded-xl px-3 text-[15px] font-semibold transition-colors",
+              active
+                ? "bg-primary/10 text-primary"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+            );
+            if (g.items.length === 1) {
+              const n = g.items[0]!;
+              return (
+                <Link
+                  key={g.label}
+                  to={n.to}
+                  activeOptions={{ exact: Boolean(n.exact) }}
+                  className={base}
+                >
+                  {g.label}
+                </Link>
+              );
+            }
+            return (
+              <div key={g.label} className="group relative">
+                <button type="button" className={base} aria-haspopup="true">
+                  {g.label}
+                  <ChevronDown className="h-3.5 w-3.5 opacity-60 transition-transform group-hover:rotate-180" />
+                </button>
+                <div className="invisible absolute left-0 top-full z-40 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                  <ul className="panel min-w-52 p-1.5 shadow-lg">
+                    {g.items.map((n) => (
+                      <li key={n.to}>
+                        <Link
+                          to={n.to}
+                          activeOptions={{ exact: Boolean(n.exact) }}
+                          className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium text-foreground hover:bg-accent"
+                          activeProps={{ className: "!bg-primary/10 !text-primary font-semibold" }}
+                        >
+                          <n.icon className="h-[18px] w-[18px] text-muted-foreground" />
+                          {n.label}
+                        </Link>
+                      </li>
+                    ))}
+                    {g.label === "工具" && (
+                      <li className="mt-1 border-t border-border pt-2">
+                        <AppLinks />
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              </div>
+            );
+          })}
+        </nav>
+        <div className="group relative shrink-0">
+          <button
+            type="button"
+            className="flex h-10 items-center gap-1 rounded-xl px-3 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+            aria-haspopup="true"
+          >
+            帳號
+            <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+          </button>
+          <div className="invisible absolute right-0 top-full z-40 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+            <div className="panel w-56 p-1.5 shadow-lg">
+              <FaceIdSetup />
+              <button
+                type="button"
+                onClick={signOut}
+                disabled={busy}
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-60"
+              >
+                <LogOut className="h-4 w-4" />
+                登出
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
-      <button
-        type="button"
-        onClick={signOut}
-        disabled={busy}
-        className=" flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-60"
-      >
-        <LogOut className="h-4 w-4" />
-        登出
-      </button>
-    </aside>
+    </header>
   );
 }
 
@@ -213,14 +332,14 @@ export function MobileTopBar({ children }: { children?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
       <Link to="/">
-        <Logo className="h-8" />
+        <Logo className="h-10" />
       </Link>
       {children}
     </header>
   );
 }
 
-/** Phone bottom bar: 晨報 / 今日 / 專案 / 客戶 / 更多. */
+/** Phone bottom bar: 今日 / 公司 / 產品 / 專案 / 更多. */
 export function MobileTabBar() {
   const [open, setOpen] = useState(false);
   const { busy, signOut } = useSignOut();
@@ -243,7 +362,7 @@ export function MobileTabBar() {
                 activeProps={{ className: "!text-primary font-semibold" }}
               >
                 <n.icon className="h-[22px] w-[22px]" />
-                {n.label}
+                {n.tab ?? n.label}
               </Link>
             </li>
           ))}
