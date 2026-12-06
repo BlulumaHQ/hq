@@ -1,0 +1,10 @@
+repo: BlulumaHQ/hq
+commit: 7a2e7c8b2242c9bdcfafcddeaf4b8fa1c55258a4
+tree: 5900ef94270da1b43343fcf3eab760ebd179d571
+commit_time: 2026-12-06T13:25:09-07:00
+recorded_utc: 2026-12-06T20:25:22Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/47697525498
+message: 產品頁加 SignalSpruce
+files:
+   src/data/product-lineup.ts | 9 +++++++++
+   1 file changed, 9 insertions(+)
