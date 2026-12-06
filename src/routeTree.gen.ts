@@ -30,6 +30,7 @@ import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as ApiAssistantRouteImport } from './routes/api.assistant'
+import { Route as ApiMembersRouteImport } from './routes/api.members'
 import { Route as ProjectIdRouteImport } from './routes/project.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -137,6 +138,11 @@ const ApiAssistantRoute = ApiAssistantRouteImport.update({
   path: '/api/assistant',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMembersRoute = ApiMembersRouteImport.update({
+  id: '/api/members',
+  path: '/api/members',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectIdRoute = ProjectIdRouteImport.update({
   id: '/project/$id',
   path: '/project/$id',
@@ -165,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/team': typeof TeamRoute
   '/tools': typeof ToolsRoute
   '/api/assistant': typeof ApiAssistantRoute
+  '/api/members': typeof ApiMembersRoute
   '/project/$id': typeof ProjectIdRoute
 }
 export interface FileRoutesByTo {
@@ -189,6 +196,7 @@ export interface FileRoutesByTo {
   '/team': typeof TeamRoute
   '/tools': typeof ToolsRoute
   '/api/assistant': typeof ApiAssistantRoute
+  '/api/members': typeof ApiMembersRoute
   '/project/$id': typeof ProjectIdRoute
 }
 export interface FileRoutesById {
@@ -214,6 +222,7 @@ export interface FileRoutesById {
   '/team': typeof TeamRoute
   '/tools': typeof ToolsRoute
   '/api/assistant': typeof ApiAssistantRoute
+  '/api/members': typeof ApiMembersRoute
   '/project/$id': typeof ProjectIdRoute
 }
 export interface FileRouteTypes {
@@ -240,6 +249,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/tools'
     | '/api/assistant'
+    | '/api/members'
     | '/project/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -264,6 +274,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/tools'
     | '/api/assistant'
+    | '/api/members'
     | '/project/$id'
   id:
     | '__root__'
@@ -288,6 +299,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/tools'
     | '/api/assistant'
+    | '/api/members'
     | '/project/$id'
   fileRoutesById: FileRoutesById
 }
@@ -313,6 +325,7 @@ export interface RootRouteChildren {
   TeamRoute: typeof TeamRoute
   ToolsRoute: typeof ToolsRoute
   ApiAssistantRoute: typeof ApiAssistantRoute
+  ApiMembersRoute: typeof ApiMembersRoute
   ProjectIdRoute: typeof ProjectIdRoute
 }
 
@@ -465,6 +478,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAssistantRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/members': {
+      id: '/api/members'
+      path: '/api/members'
+      fullPath: '/api/members'
+      preLoaderRoute: typeof ApiMembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/project/$id': {
       id: '/project/$id'
       path: '/project/$id'
@@ -497,6 +517,7 @@ const rootRouteChildren: RootRouteChildren = {
   TeamRoute: TeamRoute,
   ToolsRoute: ToolsRoute,
   ApiAssistantRoute: ApiAssistantRoute,
+  ApiMembersRoute: ApiMembersRoute,
   ProjectIdRoute: ProjectIdRoute,
 }
 export const routeTree = rootRouteImport

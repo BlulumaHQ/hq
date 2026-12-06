@@ -16,6 +16,7 @@ import {
   topTodos,
 } from "@/components/hq3";
 import { ProductsPanel } from "@/components/ProductsPanel";
+import { MembersPanel } from "@/components/MembersPanel";
 import { DataError, DataSkeleton } from "@/components/DataState";
 import { RevealButton } from "@/components/ui-bits";
 import type { Project } from "@/data/types";
@@ -286,6 +287,14 @@ function ProductsPage() {
           </section>
         );
       })}
+
+      <section id="members" className="space-y-3 border-t border-border pt-6">
+        <div>
+          <h2 className="text-xl font-bold">App 會員</h2>
+          <p className="text-sm text-muted-foreground">所有 App 共用一個會員總後台：名單、送免費、邀請碼、客服</p>
+        </div>
+        <MembersPanel />
+      </section>
 
       <section className="space-y-3 border-t border-border pt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
