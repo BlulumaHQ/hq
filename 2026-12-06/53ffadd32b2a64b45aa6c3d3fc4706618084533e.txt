@@ -1,0 +1,10 @@
+repo: BlulumaHQ/project-command-center
+commit: 53ffadd32b2a64b45aa6c3d3fc4706618084533e
+tree: 009e18c73aabd082ed5c6ab1b14438ab42cd1e35
+commit_time: 2026-12-06T09:52:31-07:00
+recorded_utc: 2026-12-06T16:54:48Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/47675888362
+message: Rename Cloudflare Worker to hq (URL/name rule)
+files:
+   wrangler.jsonc | 2 +-
+   1 file changed, 1 insertion(+), 1 deletion(-)
