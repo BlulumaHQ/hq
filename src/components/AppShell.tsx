@@ -2,6 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Activity,
   Bot,
+  Compass,
   Building2,
   ChevronDown,
   CircleDollarSign,
@@ -39,6 +40,8 @@ type NavItem = {
   exact?: boolean;
   /** Short label for the phone bottom bar. */
   tab?: string;
+  /** Optional search params (e.g. 參考庫 = /styles?tab=ref). */
+  search?: Record<string, string>;
 };
 
 /** Every HQ page, grouped for the HQ 3.0 top bar (Dec 4 2026). */
@@ -76,7 +79,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/tools", label: "工具 & 手冊", icon: LayoutGrid },
       { to: "/monitor", label: "監控", icon: Activity },
-      { to: "/styles", label: "風格庫", icon: Palette },
+      { to: "/styles", search: {}, label: "風格庫", icon: Palette },
+      { to: "/styles", search: { tab: "ref" }, label: "參考庫", icon: Compass },
       { to: "/learn", label: "學習", icon: GraduationCap },
       { to: "/log", label: "紀錄", icon: History },
     ],
@@ -180,7 +184,8 @@ function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => v
         <li key={n.to}>
           <Link
             to={n.to}
-            activeOptions={{ exact: Boolean(n.exact) }}
+            {...(n.search ? { search: n.search as never } : {})}
+            activeOptions={{ exact: Boolean(n.exact), includeSearch: Boolean(n.search) }}
             onClick={onNavigate}
             className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             activeProps={{ className: "!bg-primary/10 !text-primary font-semibold" }}
@@ -259,7 +264,8 @@ export function TopBar() {
                 <Link
                   key={g.label}
                   to={n.to}
-                  activeOptions={{ exact: Boolean(n.exact) }}
+                  {...(n.search ? { search: n.search as never } : {})}
+                  activeOptions={{ exact: Boolean(n.exact), includeSearch: Boolean(n.search) }}
                   className={base}
                 >
                   {g.label}
@@ -278,7 +284,11 @@ export function TopBar() {
                       <li key={n.to}>
                         <Link
                           to={n.to}
-                          activeOptions={{ exact: Boolean(n.exact) }}
+                          {...(n.search ? { search: n.search as never } : {})}
+                          activeOptions={{
+                            exact: Boolean(n.exact),
+                            includeSearch: Boolean(n.search),
+                          }}
                           className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium text-foreground hover:bg-accent"
                           activeProps={{ className: "!bg-primary/10 !text-primary font-semibold" }}
                         >
@@ -357,7 +367,8 @@ export function MobileTabBar() {
             <li key={n.to}>
               <Link
                 to={n.to}
-                activeOptions={{ exact: Boolean(n.exact) }}
+                {...(n.search ? { search: n.search as never } : {})}
+                activeOptions={{ exact: Boolean(n.exact), includeSearch: Boolean(n.search) }}
                 className="flex h-16 flex-col items-center justify-center gap-1 text-[11px] text-muted-foreground"
                 activeProps={{ className: "!text-primary font-semibold" }}
               >

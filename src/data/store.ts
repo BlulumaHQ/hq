@@ -26,7 +26,7 @@ export interface DepartmentRow { id: string; num: number | null; name_zh: string
 export interface EscalationRule { key: string; label: string; detail: string; push: boolean; }
 export interface AgentRunRow { id: string; agent_id: string; project_id: string | null; summary: string; outcome: "ok" | "check" | "broken"; created_at: string; }
 export type LearnStatus = "new" | "todo" | "done" | "skip";
-export interface LearnRow { id: string; url: string; author: string | null; title: string | null; summary: string | null; category: string | null; usefulness: number | null; action: string | null; status: LearnStatus; source: string; created_at: string; }
+export interface LearnRow { id: string; url: string; author: string | null; title: string | null; summary: string | null; category: string | null; usefulness: number | null; action: string | null; status: LearnStatus; source: string; created_at: string; pushed_at?: string | null; opened_at?: string | null; }
 export interface FocusItem { title: string; project_id?: string; task_id?: string; why?: string; }
 
 async function readTable<T>(table: string, order = "sort", filter?: [string, boolean]): Promise<T[]> {
@@ -133,6 +133,11 @@ export function useStore() {
     getAgentRuns: (agentId?: string) => (runsQuery.data ?? []).filter((r) => !agentId || r.agent_id === agentId),
     getAllLogs: () => logQuery.data ?? [],
     getLearning: () => learnQuery.data ?? [],
+    markLearnOpened: async (id: string) => {
+      const now = new Date().toISOString();
+      client.setQueryData<LearnRow[]>(key("pcc_learning"), (list) => (list ?? []).map((l) => l.id === id ? { ...l, opened_at: l.opened_at ?? now } : l));
+      await supabase.from("pcc_learning").update({ opened_at: now }).eq("id", id).is("opened_at", null);
+    },
     setLearnStatus: async (id: string, status: LearnStatus) => {
       client.setQueryData<LearnRow[]>(key("pcc_learning"), (list) => (list ?? []).map((l) => l.id === id ? { ...l, status } : l));
       const { error } = await supabase.from("pcc_learning").update({ status }).eq("id", id);
