@@ -1,0 +1,14 @@
+repo: BlulumaHQ/hq
+commit: b493d6441e1997ff9efca24325c9784da41aad11
+tree: 7547db0a4dcd5a5ef36516043b27bb02c3108c20
+commit_time: 2026-12-06T09:56:16-07:00
+recorded_utc: 2026-12-06T16:56:29Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/47676051996
+message: 產品頁新增 App 會員：共用會員總後台的名單、送免費、邀請碼、客服 (/api/members, HUB_SERVICE_KEY)
+files:
+   src/components/MembersPanel.tsx | 274 ++++++++++++++++++++++++++++++++++++++++
+   src/lib/members-server.ts       | 164 ++++++++++++++++++++++++
+   src/routeTree.gen.ts            |  21 +++
+   src/routes/api.members.ts       |  28 ++++
+   src/routes/products.tsx         |   9 ++
+   5 files changed, 496 insertions(+)
