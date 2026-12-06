@@ -27,6 +27,8 @@ export interface LineupProduct {
   projectId?: string;
   catalogId?: string;
   url?: string;
+  /** App icon in /public/product-icons/ (copied from the app's repo / brand-assets). No icon → letter tile. */
+  icon?: string;
   kpi?: ProductKpi;
 }
 
@@ -40,6 +42,7 @@ export const LINEUP: LineupProduct[] = [
   // ── 已上線 ──
   {
     id: "nightclerk",
+    icon: "/product-icons/nightclerk.webp",
     name: "NightClerk",
     companies: ["bluluma", "sonykun"],
     stage: "live",
@@ -59,6 +62,7 @@ export const LINEUP: LineupProduct[] = [
   },
   {
     id: "toyscope",
+    icon: "/product-icons/toyscope.webp",
     name: "ToyScope",
     companies: ["bluluma"],
     stage: "live",
@@ -103,6 +107,7 @@ export const LINEUP: LineupProduct[] = [
   },
   {
     id: "bosstwin",
+    icon: "/product-icons/bosstwin.webp",
     name: "老闆分身 BossTwin",
     companies: ["bluluma"],
     stage: "building",
@@ -136,6 +141,7 @@ export const LINEUP: LineupProduct[] = [
   },
   {
     id: "spark-and-sold",
+    icon: "/product-icons/spark-and-sold.webp",
     name: "Spark & Sold",
     companies: ["bluluma"],
     stage: "building",
@@ -160,6 +166,7 @@ export const LINEUP: LineupProduct[] = [
   },
   {
     id: "wayline",
+    icon: "/product-icons/wayline.webp",
     name: "Wayline",
     companies: ["bluluma"],
     stage: "building",
@@ -190,6 +197,121 @@ export const LINEUP: LineupProduct[] = [
     stage: "building",
     pitch: "手機開連結就有翻譯字幕",
     projectId: "video-translator",
+  },
+
+  {
+    id: "little-landing",
+    name: "Little Landing 落地小英雄",
+    companies: ["bluluma"],
+    stage: "building",
+    pitch: "新移民小孩英文闖關遊戲（6–13 歲）",
+    icon: "/product-icons/little-landing.webp",
+    url: "https://littlelanding.bluluma.com",
+    projectId: "kids-english-quest",
+  },
+  {
+    id: "zizu",
+    name: "Zizu 字獸學中文",
+    companies: ["bluluma"],
+    stage: "building",
+    pitch: "海外華人小孩學中文 App",
+    icon: "/product-icons/zizu.webp",
+    url: "https://zizu.bluluma.com",
+    projectId: "kids-chinese-app",
+  },
+  {
+    id: "plumpot",
+    name: "Plumpot 今晚煮什麼",
+    companies: ["bluluma"],
+    stage: "building",
+    pitch: "一週菜單 + 買菜規劃 + 冰箱拍照快煮",
+    icon: "/product-icons/plumpot.webp",
+    url: "https://plumpot.bluluma.com",
+    projectId: "meal-planner-app",
+  },
+  {
+    id: "bowlwise",
+    name: "碗算 BowlWise",
+    companies: ["bluluma"],
+    stage: "building",
+    pitch: "華人飲食拍照算熱量",
+    icon: "/product-icons/bowlwise.webp",
+    url: "https://bowlwise.bluluma.com",
+    projectId: "chinese-calorie",
+  },
+  {
+    id: "inktuo",
+    name: "墨拓 InkTuo",
+    companies: ["bluluma"],
+    stage: "building",
+    pitch: "刺青師的中文轉印稿工具",
+    icon: "/product-icons/inktuo.webp",
+    url: "https://inktuo.bluluma.com",
+    projectId: "tattoo-stencil",
+  },
+  {
+    id: "immigrant-english",
+    name: "生活英文小幫手",
+    companies: ["bluluma"],
+    stage: "building",
+    pitch: "新移民長輩現場翻譯 + 每日生活英文",
+    projectId: "immigrant-english",
+  },
+  {
+    id: "canto-captions",
+    name: "繁中／粵語動態字幕工具",
+    companies: ["bluluma"],
+    stage: "building",
+    pitch: "影片自動上繁中 / 粵語動態字幕",
+    projectId: "canto-captions",
+  },
+  {
+    id: "bilingual-social",
+    name: "華人小商家雙語社群代管",
+    companies: ["sonykun", "bluluma"],
+    stage: "building",
+    pitch: "中英雙語社群貼文自動排程",
+    projectId: "bilingual-social",
+  },
+  {
+    id: "kids-homework-tutor",
+    name: "小朋友功課 AI 家教",
+    companies: ["bluluma"],
+    stage: "building",
+    pitch: "IXL 式 AI 家教，功課做完才開網路和遊戲",
+    projectId: "kids-homework-tutor",
+  },
+  {
+    id: "arch-precheck",
+    name: "建築師 AI 送審預檢",
+    companies: ["bluluma"],
+    stage: "building",
+    pitch: "BC 建築法規圖面預檢",
+    projectId: "arch-precheck",
+  },
+  {
+    id: "permit-concierge",
+    name: "Contractor 許可證管家",
+    companies: ["bluluma"],
+    stage: "building",
+    pitch: "幫 contractor 跑許可證行政",
+    projectId: "permit-concierge",
+  },
+  {
+    id: "toy-budget",
+    name: "玩具預算推薦",
+    companies: ["bluluma"],
+    stage: "building",
+    pitch: "$25 / $50 / $100 玩具推薦 + affiliate 連結",
+    projectId: "toy-budget-affiliate",
+  },
+  {
+    id: "website-grader",
+    name: "Website Grader 網站健檢評分",
+    companies: ["bluluma"],
+    stage: "building",
+    pitch: "輸入網址就給網站健檢分數",
+    projectId: "website-grader",
   },
 
   // ── 點子 ──

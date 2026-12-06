@@ -60,6 +60,66 @@ function productSignal(p: LineupProduct, project: Project | undefined): Signal {
   return p.stage === "idea" ? "grey" : "grey";
 }
 
+/** App icon, or a letter tile in the parent company's colour when the product has no icon yet. */
+function ProductIcon({ p, size = "md" }: { p: LineupProduct; size?: "sm" | "md" | "lg" }) {
+  const box = size === "lg" ? "h-16 w-16 rounded-2xl text-2xl" : size === "sm" ? "h-9 w-9 rounded-lg text-sm" : "h-12 w-12 rounded-xl text-lg";
+  if (p.icon) {
+    return (
+      <img
+        src={p.icon}
+        alt=""
+        loading="lazy"
+        className={cn(box, "shrink-0 object-cover shadow-sm ring-1 ring-black/5")}
+      />
+    );
+  }
+  const first = Array.from(p.name.replace(/^[^\p{L}\p{N}]+/u, ""))[0] ?? "?";
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        box,
+        companyById(p.companies[0]!).bar,
+        "flex shrink-0 items-center justify-center font-bold text-white shadow-sm",
+      )}
+    >
+      {first.toUpperCase()}
+    </div>
+  );
+}
+
+/** Home-screen style wall: every product's icon at a glance; tap jumps to its card. */
+function IconWall({ items }: { items: LineupProduct[] }) {
+  return (
+    <section className="rounded-2xl border border-border bg-card p-4">
+      <div className="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-10">
+        {items.map((p) => (
+          <a
+            key={p.id}
+            href={`#p-${p.id}`}
+            className="group flex flex-col items-center gap-1.5 text-center"
+          >
+            <div className="relative">
+              <ProductIcon p={p} size="lg" />
+              <span
+                className={cn(
+                  "absolute -right-1 -top-1 rounded-full px-1.5 text-[10px] font-semibold leading-4 text-white ring-2 ring-card",
+                  p.stage === "live" ? "bg-sig-green" : p.stage === "building" ? "bg-sig-yellow" : "bg-sig-grey",
+                )}
+              >
+                {stageLabel[p.stage]}
+              </span>
+            </div>
+            <span className="line-clamp-2 text-xs font-medium leading-tight group-hover:underline">
+              {p.name}
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Kpis({ p }: { p: LineupProduct }) {
   const k = p.kpi;
   const items = [
@@ -107,7 +167,8 @@ function ProductCard({
 
   if (p.stage === "idea") {
     return (
-      <ColourCard company={parent} className="flex items-center gap-3 p-3 pl-5">
+      <ColourCard id={`p-${p.id}`} company={parent} className="flex scroll-mt-24 items-center gap-3 p-3 pl-5">
+        <ProductIcon p={p} size="sm" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{p.name}</p>
           <p className="truncate text-sm text-muted-foreground">{p.pitch}</p>
@@ -125,8 +186,9 @@ function ProductCard({
   }
 
   return (
-    <ColourCard company={parent} className="flex flex-col gap-3 p-4 pl-6">
-      <div className="flex items-start gap-2">
+    <ColourCard id={`p-${p.id}`} company={parent} className="flex scroll-mt-24 flex-col gap-3 p-4 pl-6">
+      <div className="flex items-start gap-3">
+        <ProductIcon p={p} />
         <SignalDot s={s} className="mt-2" />
         <div className="min-w-0 flex-1">
           <p className="text-lg font-bold leading-snug">{p.name}</p>
@@ -255,6 +317,8 @@ function ProductsPage() {
         </div>
         <SignalLegend />
       </header>
+
+      <IconWall items={list} />
 
       {STAGES.map((stage) => {
         const items = list.filter((p) => p.stage === stage);

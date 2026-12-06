@@ -32,13 +32,15 @@ export function ColourCard({
   company,
   className,
   children,
+  id,
 }: {
   company: CompanyId;
   className?: string;
   children: React.ReactNode;
+  id?: string;
 }) {
   return (
-    <div className={cn("panel relative overflow-hidden pl-2", className)}>
+    <div id={id} className={cn("panel relative overflow-hidden pl-2", className)}>
       <span aria-hidden className={cn("absolute inset-y-0 left-0 w-2", companyById(company).bar)} />
       {children}
     </div>
