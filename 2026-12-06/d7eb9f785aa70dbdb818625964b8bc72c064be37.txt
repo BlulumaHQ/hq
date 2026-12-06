@@ -1,0 +1,22 @@
+repo: BlulumaHQ/hq
+commit: d7eb9f785aa70dbdb818625964b8bc72c064be37
+tree: 801e4bc81d671c29bac90c51a61cea5b296da16a
+commit_time: 2026-12-06T12:59:48-07:00
+recorded_utc: 2026-12-06T20:00:01Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/47694814638
+message: 產品頁：App icon 牆 + 每張卡片加 icon；補上新 App（Little Landing、Zizu、Plumpot、碗算、墨拓等 13 個）
+files:
+   public/product-icons/bosstwin.webp       | Bin 0 -> 2250 bytes
+   public/product-icons/bowlwise.webp       | Bin 0 -> 5578 bytes
+   public/product-icons/inktuo.webp         | Bin 0 -> 6380 bytes
+   public/product-icons/little-landing.webp | Bin 0 -> 3540 bytes
+   public/product-icons/nightclerk.webp     | Bin 0 -> 5766 bytes
+   public/product-icons/plumpot.webp        | Bin 0 -> 1418 bytes
+   public/product-icons/spark-and-sold.webp | Bin 0 -> 3366 bytes
+   public/product-icons/toyscope.webp       | Bin 0 -> 4040 bytes
+   public/product-icons/wayline.webp        | Bin 0 -> 3110 bytes
+   public/product-icons/zizu.webp           | Bin 0 -> 5284 bytes
+   src/components/hq3.tsx                   |   4 +-
+   src/data/product-lineup.ts               | 122 +++++++++++++++++++++++++++++++
+   src/routes/products.tsx                  |  70 +++++++++++++++++-
+   13 files changed, 192 insertions(+), 4 deletions(-)
