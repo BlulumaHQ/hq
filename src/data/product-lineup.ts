@@ -314,6 +314,15 @@ export const LINEUP: LineupProduct[] = [
     projectId: "website-grader",
   },
 
+  {
+    id: "signalspruce",
+    name: "SignalSpruce",
+    companies: ["bluluma"],
+    stage: "building",
+    pitch: "n8n lead intake 套件（ChatGPT 自營實驗公司）",
+    projectId: "signal-spruce",
+  },
+
   // ── 點子 ──
   {
     id: "design-subscription",
