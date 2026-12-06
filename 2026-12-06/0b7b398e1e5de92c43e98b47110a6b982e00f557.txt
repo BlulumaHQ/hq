@@ -1,0 +1,15 @@
+repo: BlulumaHQ/project-command-center
+commit: 0b7b398e1e5de92c43e98b47110a6b982e00f557
+tree: 7178f151e7f7faa476bff044dac985de3a5f3100
+commit_time: 2026-12-06T07:41:52-07:00
+recorded_utc: 2026-12-06T14:42:05Z
+run: https://github.com/BlulumaHQ/project-command-center/actions/runs/47662396214
+message: HQ 3.0 live: 參考庫 tab in 風格庫 (13 categories, new-window links), 學習 本週必看 + open tracking
+files:
+   AGENTS.md                   |   1 +
+   src/components/AppShell.tsx |  21 ++-
+   src/data/ref-library.ts     | 256 ++++++++++++++++++++++++++++++++++++
+   src/data/store.ts           |   7 +-
+   src/routes/learn.tsx        | 172 +++++++++++++++++++++----
+   src/routes/styles.tsx       | 307 ++++++++++++++++++++++++++++++++++++--------
+   6 files changed, 682 insertions(+), 82 deletions(-)
