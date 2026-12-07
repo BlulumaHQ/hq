@@ -5,8 +5,7 @@ import { toast } from "sonner";
 import { requireSignedIn } from "@/lib/auth";
 import { DIRECTORS, type Director } from "@/lib/board";
 import { useBoard, type BoardTurn, type MeetingRow } from "@/data/board-store";
-import { BoardRoom } from "@/components/BoardRoom";
-import { RobotAvatar } from "@/components/RobotAvatar";
+import { BoardRoom, boardSprite } from "@/components/BoardRoom";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { relativeActivityTime } from "@/data/mapping";
@@ -50,7 +49,7 @@ function Minutes({ turn }: { turn: BoardTurn }) {
           return (
             <article key={r.id} className="panel p-4">
               <div className="flex items-center gap-2.5">
-                <RobotAvatar id={r.id} size={40} className="shrink-0" />
+                <BoardFace id={r.id} size={40} />
                 <div className="min-w-0">
                   <h3 className="truncate text-sm font-semibold">
                     {g ? `神秘嘉賓 · ${g.name}` : (d?.name ?? r.id)}
@@ -86,7 +85,7 @@ function Minutes({ turn }: { turn: BoardTurn }) {
           <ul className="mt-2 space-y-3">
             {m.roast.map((r, i) => (
               <li key={i} className="flex gap-2.5 text-sm">
-                <RobotAvatar id={r.from} size={32} className="shrink-0" />
+                <BoardFace id={r.from} size={32} />
                 <div>
                   <p className="text-xs text-muted-foreground">
                     {nameOf(r.from, m)} → {nameOf(r.to, m)}
@@ -278,7 +277,7 @@ function BoardPage() {
               )}
             >
               <div className="flex items-start gap-3">
-                <RobotAvatar id={d.id} size={56} className="shrink-0" />
+                <BoardFace id={d.id} size={56} />
                 <div className="min-w-0 flex-1">
                   <h3 className="font-semibold">{d.name}</h3>
                   <p className="text-sm font-medium" style={{ color: d.color }}>
@@ -306,5 +305,14 @@ function BoardPage() {
         董事觀點是根據公開資料模擬的思考框架，不是本人。
       </p>
     </div>
+  );
+}
+
+/** Director head from the board sprite (same art style as the office robots). */
+function BoardFace({ id, size }: { id: string; size: number }) {
+  return (
+    <span className="shrink-0 overflow-hidden rounded-full bg-[#1B2440]" style={{ width: size, height: size }}>
+      <img src={boardSprite(id)} alt="" className="h-auto w-full" style={{ transform: "scale(1.5) translateY(14%)" }} loading="lazy" />
+    </span>
   );
 }

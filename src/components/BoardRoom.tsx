@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { robotArt } from "@/components/RobotAvatar";
 import { useCenteredScroll } from "@/components/AgentOffice";
 import type { Director } from "@/lib/board";
 
@@ -9,6 +8,10 @@ import type { Director } from "@/lib/board";
  */
 
 const TURN = 3; // seconds each director speaks
+
+/** Board directors share the office robots' art style (sprites in /public/board); guests use the mystery-guest robot. */
+const BOARD_SPRITES = ["hormozi", "naval", "chrisdo", "paula", "munger"];
+export const boardSprite = (id: string) => `/board/${BOARD_SPRITES.includes(id) ? id : "guest"}.webp`;
 
 /** Name-plate label: keep short names, use the surname for long ones (e.g. Alex Hormozi → Hormozi). */
 function shortName(name: string) {
@@ -72,8 +75,6 @@ function Seat({
       aria-label={`${d.name} · ${d.focus}`}
     >
       <title>{`${d.name} · ${d.focus}`}</title>
-      {/* chair back */}
-      <rect x={-30} y={-10} width={60} height={62} rx={14} fill="#64748B" />
       <circle
         className={on ? "bdr-glow" : undefined}
         r={44}
@@ -83,9 +84,7 @@ function Seat({
       />
       <g className={on ? "bdr-talk" : undefined} style={delay}>
         <g className="bdr-idle" style={{ animationDelay: `${i * -0.6}s` }}>
-          <rect x={-20} y={16} width={40} height={34} rx={11} fill={d.color} />
-          <rect x={-9} y={23} width={18} height={9} rx={2.5} fill="#FFFFFF" opacity={0.85} />
-          <g transform="scale(0.55)">{robotArt(d.id)}</g>
+          <image href={boardSprite(d.id)} x={-42} y={-50} width={84} height={108} preserveAspectRatio="xMidYMax meet" />
         </g>
       </g>
     </g>
