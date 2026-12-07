@@ -1,0 +1,12 @@
+repo: BlulumaHQ/hq
+commit: 3fbcf05baf84be0da8047003a0aa6e2c0f89371f
+tree: bc2ac1c930213263ff7039d1c33273cc043a3de8
+commit_time: 2026-12-06T17:25:27-07:00
+recorded_utc: 2026-12-07T00:25:48Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/47722314080
+message: HQ 價目表頁加「Logo 下載」：所有公司/產品 logo 直接從 brand-assets 讀
+files:
+   AGENTS.md                       |  1 +
+   src/components/LogoKitPanel.tsx | 73 +++++++++++++++++++++++++++++++++++++++++
+   src/routes/pricing.tsx          |  2 ++
+   3 files changed, 76 insertions(+)
