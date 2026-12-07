@@ -1,0 +1,12 @@
+repo: BlulumaHQ/hq
+commit: b974deb99509475396ad25539e5bcee9a4ffd16b
+tree: 45a277460cd4f2a25a2ca12456265c8620f83687
+commit_time: 2026-12-06T17:15:38-07:00
+recorded_utc: 2026-12-07T00:16:08Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/47721239506
+message: 修 HQ 辦公室：機器人重疊時臉變透明
+files:
+   src/components/InteractiveOffice.tsx |   3 +-
+   src/components/OverseerOffice.tsx    |  15 ++--
+   src/lib/solid-sprite.ts              | 135 +++++++++++++++++++++++++++++++++++
+   3 files changed, 148 insertions(+), 5 deletions(-)
