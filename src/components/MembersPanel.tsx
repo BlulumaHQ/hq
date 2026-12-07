@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 
 /** App 會員: one place for every Bluluma app's members, gifts, invite codes and support (shared member hub). */
 
-type AppRow = { id: string; name: string; url: string | null; paying: number; free: number; signups: number; newThisMonth: number; children: number; openSupport: number };
-type Member = { id: string; email: string | null; name: string | null; first_app: string | null; created_at: string; last_seen_at: string | null; access: { plan: string; source: string; expires_at: string | null; note: string | null } | null };
+type AppRow = { id: string; name: string; url: string | null; beta_until: string | null; paying: number; free: number; signups: number; newThisMonth: number; children: number; openSupport: number; users: number; activeToday: number; active7: number; active30: number; returning: number };
+type Member = { id: string; email: string | null; name: string | null; first_app: string | null; created_at: string; last_seen_at: string | null; access: { plan: string; source: string; expires_at: string | null; note: string | null } | null; activity: { first_seen: string; last_seen: string; opens: number; days_active: number; days_last7: number } | null };
 type Code = { code: string; app: string; plan: string; days: number | null; max_uses: number | null; used: number; active: boolean; note: string | null };
 type Pending = { email: string; app: string; plan: string; expires_at: string | null };
 type Thread = { user_id: string; app: string; status: string; last_at: string; last_sender: string; admin_unread: number; email: string | null };
@@ -28,7 +28,21 @@ async function call<T>(action: Record<string, unknown>): Promise<T> {
 }
 
 const PLAN: Record<string, string> = { lifetime: "終身免費", trial: "試用", monthly: "月費", yearly: "年費", founder: "創始會員" };
-const SOURCE: Record<string, string> = { stripe: "付費", gift: "你送的", invite: "邀請碼", founder: "創始", legacy: "舊用戶" };
+const SOURCE: Record<string, string> = { stripe: "付費", gift: "你送的", invite: "邀請碼", founder: "創始", legacy: "舊用戶", beta: "測試期加入" };
+function ago(s: string | null) {
+  if (!s) return "從沒打開";
+  const m = Math.round((Date.now() - Date.parse(s)) / 60000);
+  if (m < 60) return `${Math.max(m, 1)} 分鐘前`;
+  if (m < 1440) return `${Math.round(m / 60)} 小時前`;
+  return `${Math.round(m / 1440)} 天前`;
+}
+function usage(a: Member["activity"]): { label: string; tone: string } {
+  if (!a) return { label: "註冊了但沒用", tone: "bg-sig-grey-bg" };
+  const idle = (Date.now() - Date.parse(a.last_seen)) / 864e5;
+  if (a.days_last7 >= 3) return { label: "常用", tone: "bg-sig-green-bg" };
+  if (idle <= 7) return { label: "這週有用", tone: "bg-sig-yellow-bg" };
+  return { label: `${Math.round(idle)} 天沒來`, tone: "bg-sig-red-bg" };
+}
 const day = (s: string | null) => (s ? s.slice(0, 10) : "—");
 
 export function MembersPanel() {
@@ -60,6 +74,11 @@ export function MembersPanel() {
             className={cn("rounded-2xl border p-4 text-left transition", app === a.id ? "border-primary bg-primary/5" : "border-border bg-card hover:bg-accent")}>
             <p className="font-bold">{a.name}</p>
             <div className="mt-2 grid grid-cols-4 gap-1.5 text-center">
+              {[["今天在用", a.activeToday], ["7 天內", a.active7], ["回訪 2 天+", a.returning], ["用過的人", a.users]].map(([l, v]) => (
+                <div key={l as string} className="rounded-lg bg-primary/10 p-1.5"><p className="text-[11px] text-muted-foreground">{l}</p><p className="text-lg font-bold tabular-nums">{v}</p></div>
+              ))}
+            </div>
+            <div className="mt-1.5 grid grid-cols-4 gap-1.5 text-center">
               {[["付費", a.paying], ["免費", a.free], ["註冊", a.signups], ["本月新", a.newThisMonth]].map(([l, v]) => (
                 <div key={l as string} className="rounded-lg bg-muted p-1.5"><p className="text-[11px] text-muted-foreground">{l}</p><p className="text-lg font-bold tabular-nums">{v}</p></div>
               ))}
@@ -105,8 +124,12 @@ function MemberList({ app, onChange }: { app: string; onChange: () => void }) {
           <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5">
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{m.email ?? "（沒有 email）"}</p>
-              <p className="text-xs text-muted-foreground">加入 {day(m.created_at)}</p>
+              <p className="text-xs text-muted-foreground">
+                加入 {day(m.created_at)} · 最後使用 {ago(m.activity?.last_seen ?? null)}
+                {m.activity ? ` · 用過 ${m.activity.days_active} 天、開了 ${m.activity.opens} 次 · 近 7 天 ${m.activity.days_last7} 天` : ""}
+              </p>
             </div>
+            <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", usage(m.activity).tone)}>{usage(m.activity).label}</span>
             {m.access ? (
               <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold">
                 {PLAN[m.access.plan] ?? m.access.plan} · {SOURCE[m.access.source] ?? m.access.source}{m.access.expires_at ? ` · 到 ${day(m.access.expires_at)}` : ""}

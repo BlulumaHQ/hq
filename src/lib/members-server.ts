@@ -49,13 +49,19 @@ export async function runMembers(token: string, a: MembersAction): Promise<unkno
 
   switch (a.kind) {
     case "overview": {
-      const [apps, access, accounts, kids, threads] = await Promise.all([
-        db.from("hub_apps").select("id,name,url"),
+      const since30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+      const [apps, access, accounts, kids, threads, act, days] = await Promise.all([
+        db.from("hub_apps").select("id,name,url,beta_until"),
         db.from("hub_access").select("app,plan,source,expires_at"),
         db.from("hub_accounts").select("first_app,created_at"),
         db.from("hub_children").select("app"),
         db.from("support_threads").select("app,status,admin_unread"),
+        db.from("hub_activity").select("app,account_id,days_active"),
+        db.from("hub_activity_days").select("app,account_id,day").gte("day", since30),
       ]);
+      const today = new Date(Date.now() - 8 * 36e5).toISOString().slice(0, 10); // Vancouver day
+      const since7 = new Date(Date.now() - 8 * 36e5 - 6 * 864e5).toISOString().slice(0, 10);
+      const uniq = (rows: { account_id: string }[]) => new Set(rows.map((r) => r.account_id)).size;
       const now = Date.now();
       const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
       return (apps.data ?? []).map((app) => {
@@ -69,20 +75,32 @@ export async function runMembers(token: string, a: MembersAction): Promise<unkno
           newThisMonth: signups.filter((r) => Date.parse(r.created_at) >= monthStart).length,
           children: (kids.data ?? []).filter((r) => r.app === app.id).length,
           openSupport: (threads.data ?? []).filter((t) => t.app === app.id && t.status === "open").length,
+          users: uniq((act.data ?? []).filter((r) => r.app === app.id)),
+          activeToday: uniq((days.data ?? []).filter((r) => r.app === app.id && r.day >= today)),
+          active7: uniq((days.data ?? []).filter((r) => r.app === app.id && r.day >= since7)),
+          active30: uniq((days.data ?? []).filter((r) => r.app === app.id)),
+          returning: (act.data ?? []).filter((r) => r.app === app.id && r.days_active >= 2).length,
         };
       });
     }
     case "members": {
       const app = clean(a.app, 40);
-      const [{ data: access }, { data: accounts }] = await Promise.all([
+      const since7 = new Date(Date.now() - 8 * 36e5 - 6 * 864e5).toISOString().slice(0, 10);
+      const [{ data: access }, { data: accounts }, { data: act }, { data: days }] = await Promise.all([
         db.from("hub_access").select("account_id,plan,source,expires_at,note,created_at").eq("app", app),
         db.from("hub_accounts").select("id,email,name,first_app,created_at,last_seen_at"),
+        db.from("hub_activity").select("account_id,first_seen,last_seen,opens,days_active").eq("app", app),
+        db.from("hub_activity_days").select("account_id").eq("app", app).gte("day", since7),
       ]);
       const byId = new Map((access ?? []).map((r) => [r.account_id, r]));
+      const actBy = new Map((act ?? []).map((r) => [r.account_id, r]));
+      const d7 = new Map<string, number>();
+      for (const r of days ?? []) d7.set(r.account_id, (d7.get(r.account_id) ?? 0) + 1);
+      const last = (u: { id: string; created_at: string }) => Date.parse(actBy.get(u.id)?.last_seen ?? u.created_at);
       return (accounts ?? [])
-        .filter((u) => u.first_app === app || byId.has(u.id))
-        .map((u) => ({ ...u, access: byId.get(u.id) ?? null }))
-        .sort((x, y) => Date.parse(y.created_at) - Date.parse(x.created_at));
+        .filter((u) => u.first_app === app || byId.has(u.id) || actBy.has(u.id))
+        .map((u) => ({ ...u, access: byId.get(u.id) ?? null, activity: actBy.get(u.id) ? { ...actBy.get(u.id), days_last7: d7.get(u.id) ?? 0 } : null }))
+        .sort((x, y) => last(y) - last(x));
     }
     case "grant": {
       const email = clean(a.email, 200).toLowerCase();
