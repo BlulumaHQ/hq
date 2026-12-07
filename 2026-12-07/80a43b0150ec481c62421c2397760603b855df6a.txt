@@ -1,0 +1,11 @@
+repo: BlulumaHQ/hq
+commit: 80a43b0150ec481c62421c2397760603b855df6a
+tree: 8b53c5e9b48bc5e72a74a6d5685e5e885c76cec9
+commit_time: 2026-12-07T16:26:21-07:00
+recorded_utc: 2026-12-07T23:26:33Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/47944375894
+message: App 會員: who actually uses each app (today / 7 days / returning), per-member last use and usage badge
+files:
+   src/components/MembersPanel.tsx | 31 +++++++++++++++++++++++++++----
+   src/lib/members-server.ts       | 30 ++++++++++++++++++++++++------
+   2 files changed, 51 insertions(+), 10 deletions(-)
