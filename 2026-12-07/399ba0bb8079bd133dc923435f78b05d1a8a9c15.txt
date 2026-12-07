@@ -1,0 +1,18 @@
+repo: BlulumaHQ/hq
+commit: 399ba0bb8079bd133dc923435f78b05d1a8a9c15
+tree: 2f1de857108825064ed8f910817d7f05b67ba1a9
+commit_time: 2026-12-06T17:22:53-07:00
+recorded_utc: 2026-12-07T00:23:15Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/47722032260
+message: 董事會機器人改成跟員工同一套 Q版畫風，每位董事有自己的特色配件
+files:
+   AGENTS.md                    |   1 +
+   public/board/chrisdo.webp    | Bin 0 -> 28996 bytes
+   public/board/guest.webp      | Bin 0 -> 31326 bytes
+   public/board/hormozi.webp    | Bin 0 -> 32566 bytes
+   public/board/munger.webp     | Bin 0 -> 34068 bytes
+   public/board/naval.webp      | Bin 0 -> 31340 bytes
+   public/board/paula.webp      | Bin 0 -> 38608 bytes
+   src/components/BoardRoom.tsx |  11 +++++------
+   src/routes/board.tsx         |  18 +++++++++++++-----
+   9 files changed, 19 insertions(+), 11 deletions(-)
