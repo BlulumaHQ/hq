@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { AgentRow, AgentRunRow, DepartmentRow } from "@/data/store";
 import { STATIONS, spriteUrl, stationById, type Pose, type Station } from "@/data/office";
+import { useSolidSprite } from "@/lib/solid-sprite";
 import { cn } from "@/lib/utils";
 
 // HQ Overseer office. Sony watches from behind the screen: every AI employee sits at its desk with its back
@@ -135,9 +136,9 @@ export function Desk({ agent, station, mood, seat = "back", turned, onPick, big 
         {s === "empty" ? (
           <div style={{ paddingBottom: 2 * scale }}><Chair size={(58 * k) / 0.52} /></div>
         ) : (
-          <img key={s} src={s === "turn" ? turnUrl(station.id) : backUrl(station.id)} alt="" draggable={false}
-            className={cn("block select-none", s === "turn" && "ovs-turn", mood === "off" && "opacity-55 grayscale-[.4]")}
-            style={{ height: (s === "turn" ? ht : hb) * k }} decoding="async" />
+          <SolidImg key={s} src={s === "turn" ? turnUrl(station.id) : backUrl(station.id)}
+            className={cn("block select-none", s === "turn" && "ovs-turn", mood === "off" && "brightness-[.72] grayscale-[.5]")}
+            style={{ height: (s === "turn" ? ht : hb) * k }} />
         )}
       </div>
       {mood === "broken" && (
@@ -160,12 +161,18 @@ export function Desk({ agent, station, mood, seat = "back", turned, onPick, big 
   );
 }
 
+/** Sprite with the see-through pixels inside the robot filled, so no transparent faces when robots overlap. */
+function SolidImg({ src, className, style }: { src: string; className?: string; style?: CSSProperties }) {
+  const url = useSolidSprite(src);
+  return <img src={url} alt="" draggable={false} decoding="async" className={className} style={style} />;
+}
+
 /** A standing robot (front poses from Storage). */
 function Standing({ station, pose, big, flip }: { station: Station; pose: Pose; big?: boolean; flip?: boolean }) {
   const [, nh] = station.size[pose];
   const k = (big ? 0.64 : 0.52) * 0.8;
   return (
-    <img src={spriteUrl(station.id, pose)} alt="" draggable={false} decoding="async" className="block max-w-none select-none"
+    <SolidImg src={spriteUrl(station.id, pose)} className="block max-w-none select-none"
       style={{ height: nh * k, transform: flip ? "scaleX(-1)" : undefined }} />
   );
 }

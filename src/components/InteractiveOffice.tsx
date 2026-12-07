@@ -13,6 +13,7 @@ import {
   STATIONS, STATE_LABEL, TASK_LABEL, poseFor, spriteUrl, stationById, stationState, useOffice,
   type OfficeTask, type Pose, type Station, type StationState,
 } from "@/data/office";
+import { useSolidSprite } from "@/lib/solid-sprite";
 import { relativeActivityTime } from "@/data/mapping";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -32,7 +33,7 @@ interface Live { state: StationState; open: number; review: number }
 function Sprite({ s, pose, scale, className }: { s: Station; pose: Pose; scale: number; className?: string }) {
   const [w, h] = s.size[pose];
   return (
-    <img src={spriteUrl(s.id, pose)} alt="" width={Math.round(w * scale)} height={Math.round(h * scale)}
+    <img src={useSolidSprite(spriteUrl(s.id, pose))} alt="" width={Math.round(w * scale)} height={Math.round(h * scale)}
       draggable={false} className={cn("pointer-events-none select-none", className)} loading="lazy" decoding="async" />
   );
 }
