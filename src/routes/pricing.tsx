@@ -5,6 +5,7 @@ import { requireSignedIn } from "@/lib/auth";
 import { useClients, usePrices, type PriceRow } from "@/data/hq2";
 import { QuoteBuilder } from "@/components/QuoteBuilder";
 import { SalesKitPanel } from "@/components/SalesKitPanel";
+import { LogoKitPanel } from "@/components/LogoKitPanel";
 import { DataError, DataSkeleton } from "@/components/DataState";
 import { MASK, RevealButton } from "@/components/ui-bits";
 import { cn } from "@/lib/utils";
@@ -224,6 +225,7 @@ function PricingPage() {
           </div>
 
           <SalesKitPanel brand={tab} />
+          <LogoKitPanel focus={tab} />
 
           {mode === "quote" ? (
             <QuoteBuilder
