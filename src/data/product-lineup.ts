@@ -68,6 +68,7 @@ export const LINEUP: LineupProduct[] = [
     stage: "live",
     pitch: "拍照辨識玩具、估價的手機 app",
     projectId: "toyscope",
+    url: "https://toyscope.app",
   },
   {
     id: "ai-receptionist",
@@ -96,6 +97,7 @@ export const LINEUP: LineupProduct[] = [
     pitch: "經紀的 AI 助理 + lead 漏斗 CRM",
     catalogId: "housvis",
     projectId: "housvis",
+    url: "https://housvis.bluluma.com",
   },
   {
     id: "realtor-ai-kit",
@@ -113,6 +115,7 @@ export const LINEUP: LineupProduct[] = [
     stage: "building",
     pitch: "一人公司 AI 部門包",
     projectId: "ai-dept-kit",
+    url: "https://bosstwin.bluluma.com",
   },
   {
     id: "bluluma-solo",
@@ -147,6 +150,7 @@ export const LINEUP: LineupProduct[] = [
     stage: "building",
     pitch: "點子 → 數位產品 → 銷售頁 → 交付",
     projectId: "spark-and-sold",
+    url: "https://spark.bluluma.com",
   },
   {
     id: "partner-program",
@@ -155,6 +159,7 @@ export const LINEUP: LineupProduct[] = [
     stage: "building",
     pitch: "白牌網站/主機/email 平台給合作夥伴",
     projectId: "partner-platform",
+    url: "https://partner.bluluma.com",
   },
   {
     id: "bluluma-studio",
@@ -280,6 +285,7 @@ export const LINEUP: LineupProduct[] = [
     stage: "building",
     pitch: "IXL 式 AI 家教，功課做完才開網路和遊戲",
     projectId: "kids-homework-tutor",
+    url: "https://hootstep.bluluma.com",
   },
   {
     id: "arch-precheck",
@@ -312,6 +318,7 @@ export const LINEUP: LineupProduct[] = [
     stage: "building",
     pitch: "輸入網址就給網站健檢分數",
     projectId: "website-grader",
+    url: "https://nearscore.designpreview.dev",
   },
 
   {

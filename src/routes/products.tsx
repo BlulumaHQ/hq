@@ -62,7 +62,12 @@ function productSignal(p: LineupProduct, project: Project | undefined): Signal {
 
 /** App icon, or a letter tile in the parent company's colour when the product has no icon yet. */
 function ProductIcon({ p, size = "md" }: { p: LineupProduct; size?: "sm" | "md" | "lg" }) {
-  const box = size === "lg" ? "h-16 w-16 rounded-2xl text-2xl" : size === "sm" ? "h-9 w-9 rounded-lg text-sm" : "h-12 w-12 rounded-xl text-lg";
+  const box =
+    size === "lg"
+      ? "h-16 w-16 rounded-2xl text-2xl"
+      : size === "sm"
+        ? "h-9 w-9 rounded-lg text-sm"
+        : "h-12 w-12 rounded-xl text-lg";
   if (p.icon) {
     return (
       <img
@@ -88,32 +93,84 @@ function ProductIcon({ p, size = "md" }: { p: LineupProduct; size?: "sm" | "md" 
   );
 }
 
+/** Big, obvious button to the product's public landing page (opens a new window). */
+function LandingLink({
+  url,
+  name,
+  compact,
+  className,
+}: {
+  url: string;
+  name: string;
+  compact?: boolean;
+  className?: string;
+}) {
+  const host = url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`打開 ${name} landing page`}
+      title={url}
+      className={cn(
+        "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90",
+        className,
+      )}
+    >
+      <ExternalLink className="h-4 w-4" />
+      {compact ? (
+        "網站"
+      ) : (
+        <span className="flex flex-col items-start leading-tight">
+          <span>Landing page</span>
+          <span className="max-w-[11rem] truncate text-[11px] font-normal opacity-80">{host}</span>
+        </span>
+      )}
+    </a>
+  );
+}
+
 /** Home-screen style wall: every product's icon at a glance; tap jumps to its card. */
 function IconWall({ items }: { items: LineupProduct[] }) {
   return (
     <section className="rounded-2xl border border-border bg-card p-4">
       <div className="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-10">
         {items.map((p) => (
-          <a
-            key={p.id}
-            href={`#p-${p.id}`}
-            className="group flex flex-col items-center gap-1.5 text-center"
-          >
-            <div className="relative">
-              <ProductIcon p={p} size="lg" />
-              <span
-                className={cn(
-                  "absolute -right-1 -top-1 rounded-full px-1.5 text-[10px] font-semibold leading-4 text-white ring-2 ring-card",
-                  p.stage === "live" ? "bg-sig-green" : p.stage === "building" ? "bg-sig-yellow" : "bg-sig-grey",
-                )}
-              >
-                {stageLabel[p.stage]}
+          <div key={p.id} className="flex flex-col items-center gap-1">
+            <a href={`#p-${p.id}`} className="group flex flex-col items-center gap-1.5 text-center">
+              <div className="relative">
+                <ProductIcon p={p} size="lg" />
+                <span
+                  className={cn(
+                    "absolute -right-1 -top-1 rounded-full px-1.5 text-[10px] font-semibold leading-4 text-white ring-2 ring-card",
+                    p.stage === "live"
+                      ? "bg-sig-green"
+                      : p.stage === "building"
+                        ? "bg-sig-yellow"
+                        : "bg-sig-grey",
+                  )}
+                >
+                  {stageLabel[p.stage]}
+                </span>
+              </div>
+              <span className="line-clamp-2 text-xs font-medium leading-tight group-hover:underline">
+                {p.name}
               </span>
-            </div>
-            <span className="line-clamp-2 text-xs font-medium leading-tight group-hover:underline">
-              {p.name}
-            </span>
-          </a>
+            </a>
+            {p.url && (
+              <a
+                href={p.url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`打開 ${p.name} landing page`}
+                className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary hover:bg-primary/20"
+              >
+                網站
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </div>
         ))}
       </div>
     </section>
@@ -167,12 +224,17 @@ function ProductCard({
 
   if (p.stage === "idea") {
     return (
-      <ColourCard id={`p-${p.id}`} company={parent} className="flex scroll-mt-24 items-center gap-3 p-3 pl-5">
+      <ColourCard
+        id={`p-${p.id}`}
+        company={parent}
+        className="flex scroll-mt-24 items-center gap-3 p-3 pl-5"
+      >
         <ProductIcon p={p} size="sm" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{p.name}</p>
           <p className="truncate text-sm text-muted-foreground">{p.pitch}</p>
         </div>
+        {p.url && <LandingLink url={p.url} name={p.name} compact />}
         <button
           type="button"
           onClick={onPush}
@@ -186,7 +248,11 @@ function ProductCard({
   }
 
   return (
-    <ColourCard id={`p-${p.id}`} company={parent} className="flex scroll-mt-24 flex-col gap-3 p-4 pl-6">
+    <ColourCard
+      id={`p-${p.id}`}
+      company={parent}
+      className="flex scroll-mt-24 flex-col gap-3 p-4 pl-6"
+    >
       <div className="flex items-start gap-3">
         <ProductIcon p={p} />
         <SignalDot s={s} className="mt-2" />
@@ -194,18 +260,11 @@ function ProductCard({
           <p className="text-lg font-bold leading-snug">{p.name}</p>
           <p className="text-sm text-muted-foreground">{p.pitch}</p>
         </div>
-        {p.url && (
-          <a
-            href={p.url}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`打開 ${p.name}`}
-            className="rounded-lg p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
-          >
-            <ExternalLink className="h-4 w-4" />
-          </a>
-        )}
+        {p.url && <LandingLink url={p.url} name={p.name} className="hidden sm:inline-flex" />}
       </div>
+      {p.url && (
+        <LandingLink url={p.url} name={p.name} className="w-full justify-center sm:hidden" />
+      )}
       <div className="flex flex-wrap gap-1.5">
         {p.companies.map((c) => (
           <CompanyChip key={c} id={c} />
@@ -355,7 +414,9 @@ function ProductsPage() {
       <section id="members" className="space-y-3 border-t border-border pt-6">
         <div>
           <h2 className="text-xl font-bold">App 會員</h2>
-          <p className="text-sm text-muted-foreground">所有 App 共用一個會員總後台：名單、送免費、邀請碼、客服</p>
+          <p className="text-sm text-muted-foreground">
+            所有 App 共用一個會員總後台：名單、送免費、邀請碼、客服
+          </p>
         </div>
         <MembersPanel />
       </section>
