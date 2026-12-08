@@ -1,0 +1,11 @@
+repo: BlulumaHQ/hq
+commit: 7d12b535c23d562ac2fa8751916b039fa0fe14f2
+tree: 6a4df2bfd1f55738c87645116ac0645139236b83
+commit_time: 2026-12-08T09:00:13-08:00
+recorded_utc: 2026-12-08T17:00:28Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/48112919550
+message: 產品頁：每個產品加明顯的 Landing page 按鈕，補上 7 個產品網址
+files:
+   src/data/product-lineup.ts |   7 +++
+   src/routes/products.tsx    | 129 +++++++++++++++++++++++++++++++++------------
+   2 files changed, 102 insertions(+), 34 deletions(-)
