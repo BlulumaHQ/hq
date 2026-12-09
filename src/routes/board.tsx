@@ -6,6 +6,7 @@ import { requireSignedIn } from "@/lib/auth";
 import { DIRECTORS, type Director } from "@/lib/board";
 import { useBoard, type BoardTurn, type MeetingRow } from "@/data/board-store";
 import { BoardRoom, boardSprite } from "@/components/BoardRoom";
+import { GuestRoster } from "@/components/GuestRoster";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { relativeActivityTime } from "@/data/mapping";
@@ -263,6 +264,7 @@ function BoardPage() {
         </section>
       )}
 
+      {!active && <h2 className="text-lg font-semibold">常任董事</h2>}
       {!active && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {DIRECTORS.map((d) => (
@@ -301,6 +303,7 @@ function BoardPage() {
           ))}
         </div>
       )}
+      {!active && <GuestRoster meetings={board.meetings} />}
       <p className="text-xs text-muted-foreground">
         董事觀點是根據公開資料模擬的思考框架，不是本人。
       </p>
@@ -311,8 +314,17 @@ function BoardPage() {
 /** Director head from the board sprite (same art style as the office robots). */
 function BoardFace({ id, size }: { id: string; size: number }) {
   return (
-    <span className="shrink-0 overflow-hidden rounded-full bg-[#1B2440]" style={{ width: size, height: size }}>
-      <img src={boardSprite(id)} alt="" className="h-auto w-full" style={{ transform: "scale(1.5) translateY(14%)" }} loading="lazy" />
+    <span
+      className="shrink-0 overflow-hidden rounded-full bg-[#1B2440]"
+      style={{ width: size, height: size }}
+    >
+      <img
+        src={boardSprite(id)}
+        alt=""
+        className="h-auto w-full"
+        style={{ transform: "scale(1.5) translateY(14%)" }}
+        loading="lazy"
+      />
     </span>
   );
 }
