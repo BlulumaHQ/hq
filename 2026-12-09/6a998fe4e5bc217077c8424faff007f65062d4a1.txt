@@ -1,0 +1,11 @@
+repo: BlulumaHQ/hq
+commit: 6a998fe4e5bc217077c8424faff007f65062d4a1
+tree: cb5eb5e71adb311e2d8d94377c6ed18244bdf8c8
+commit_time: 2026-12-08T22:04:26-07:00
+recorded_utc: 2026-12-09T05:04:40Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/48233223092
+message: 董事會: add 神秘嘉賓名冊 (guest roster with attendance from past meetings)
+files:
+   src/components/GuestRoster.tsx | 97 ++++++++++++++++++++++++++++++++++++++++++
+   src/routes/board.tsx           | 16 ++++++-
+   2 files changed, 111 insertions(+), 2 deletions(-)
