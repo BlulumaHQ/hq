@@ -534,7 +534,7 @@ function IllusImage({
         className="relative overflow-hidden rounded-xl border border-border bg-muted"
         style={{ aspectRatio: ratio }}
       >
-        {style.hasSample ? (
+        {style.hasSample || style.samples?.includes(kind) ? (
           <img
             src={illusImg(style.no, kind)}
             alt={`${style.name} ${label}`}
@@ -544,7 +544,7 @@ function IllusImage({
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-muted-foreground">
             <ImageOff className="h-5 w-5" aria-hidden />
-            <span className="text-xs">範例待生成</span>
+            <span className="text-xs">{kind === "before" && style.samples ? "放任何照片" : "範例待生成"}</span>
           </div>
         )}
       </div>
@@ -565,14 +565,10 @@ function IllusTab() {
           search={{ tab: "illus", s: st.no }}
           className="panel flex flex-col gap-3 p-4 transition-shadow hover:shadow-md sm:p-5"
         >
-          {st.mode === "text" ? (
-            <IllusImage style={st} kind="art" label="文字生圖 · 範例" ratio="8 / 5" />
-          ) : (
-            <div className="grid grid-cols-2 gap-2.5">
-              <IllusImage style={st} kind="before" label="Before" ratio="4 / 5" />
-              <IllusImage style={st} kind="art" label="After" ratio="4 / 5" />
-            </div>
-          )}
+          <div className="grid grid-cols-2 gap-2.5">
+            <IllusImage style={st} kind="before" label="Before" ratio="4 / 5" />
+            <IllusImage style={st} kind="art" label="After" ratio="4 / 5" />
+          </div>
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-[17px] font-semibold tracking-tight">{st.name}</h2>
             <span className="font-mono text-xs text-muted-foreground">
@@ -609,11 +605,6 @@ function IllusDetail({ style }: { style: IllusStyle }) {
           <Chip tone="good">適合：{style.goodFor}</Chip>
         </div>
       </div>
-      {style.mode === "text" ? (
-        <div className="max-w-3xl">
-          <IllusImage style={style} kind="art" label="範例作品" ratio={style.ratio ?? "3 / 2"} />
-        </div>
-      ) : (
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <IllusImage style={style} kind="before" label="Before · 原照" ratio="4 / 5" />
         <IllusImage style={style} kind="art" label="After · 單張作品" ratio="4 / 5" />
@@ -621,8 +612,7 @@ function IllusDetail({ style }: { style: IllusStyle }) {
           <IllusImage style={style} kind="compare" label="對照海報 3:4" ratio="3 / 4" />
         </div>
       </div>
-      )}
-      {style.hasSample && style.mode !== "text" && (
+      {style.hasSample && (
         <div className="flex flex-wrap gap-2">
           <a
             href={illusImg(style.no, "art")}
@@ -640,23 +630,11 @@ function IllusDetail({ style }: { style: IllusStyle }) {
           </a>
         </div>
       )}
-      {style.credit && (
-        <p className="text-xs text-muted-foreground">
-          {style.mode === "text" ? style.credit : `原照：${style.credit}`}
-        </p>
-      )}
+      {style.credit && <p className="text-xs text-muted-foreground">原照：{style.credit}</p>}
+      {style.styleRef && <p className="text-xs text-muted-foreground">{style.styleRef}</p>}
       <CopyKeyword text={`插畫藝術風格 ${style.no}`} />
-      {style.mode === "text" ? (
-        <CopyBlock
-          label="生圖 prompt（不用原照；把 [ ] 裡換成你的城市 / 主題，ChatGPT 或 Gemini 都可）"
-          text={style.prompt}
-        />
-      ) : (
-        <>
-          <CopyBlock label="① 對照海報 prompt（貼到 ChatGPT，附上原照）" text={style.prompt} />
-          <CopyBlock label="② 單張作品追加指令（第 ① 張出圖後再貼）" text={ART_FOLLOWUP_PROMPT} />
-        </>
-      )}
+      <CopyBlock label="① 對照海報 prompt（貼到 ChatGPT，附上原照）" text={style.prompt} />
+      <CopyBlock label="② 單張作品追加指令（第 ① 張出圖後再貼）" text={ART_FOLLOWUP_PROMPT} />
     </div>
   );
 }

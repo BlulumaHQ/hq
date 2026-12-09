@@ -14,10 +14,10 @@ export type IllusStyle = {
   /** set true once the sample images exist in /public/images */
   hasSample: boolean;
   credit?: string;
-  /** "text" = text-to-image style (no source photo): only an art sample + one prompt */
-  mode?: "photo" | "text";
-  /** sample ratio for text styles, e.g. "3 / 2" */
-  ratio?: string;
+  /** which sample images exist when hasSample is false (e.g. only a style reference) */
+  samples?: ("before" | "compare" | "art")[];
+  /** where the look was taken from */
+  styleRef?: string;
 };
 
 export const ILLUS_STYLES: IllusStyle[] = [
@@ -125,13 +125,12 @@ export const ILLUS_STYLES: IllusStyle[] = [
     no: "11",
     name: "水彩建築旅遊海報",
     en: "Watercolor Travel Poster",
-    desc: "細緻鋼筆線稿配透明水彩，冷壓水彩紙紋理、柔和粉彩、大片天空留白，標題用優雅襯線字。",
-    goodFor: "城市 / 街景旅遊海報、店面或建築插畫、明信片、餐廳與在地品牌視覺",
-    mode: "text",
-    ratio: "1050 / 725",
-    prompt: "Create a delicate hand-drawn watercolor and fine-ink architectural travel poster of [SUBJECT — e.g. a quiet street corner in Gastown, Vancouver with a small café]. Style: fine, slightly imperfect ink outlines with gentle translucent watercolor washes and visible textured cold-press paper; soft, sunlit, low-contrast pastel palette built around pale sky blue #DCE9F2, warm cream #F6EFE2, terracotta brick red #D6947A and soft olive green #9FB18C; generous open sky and negative space in the upper third, edges of the painting fading softly into the white paper. Show authentic local architecture, street details (power lines, potted plants, a bicycle, a bench, shop signs) and one recognisable landmark in the distance. Add a refined editorial serif title (Noto Serif TC style) integrated into the sky: large title [CITY NAME IN CHINESE] with a smaller English name beside it and a small subtitle line [COUNTRY · ENGLISH COUNTRY]. Mood: calm, nostalgic, airy, premium travel-poster quality. Avoid heavy saturated colours, thick cartoon outlines, digital gradients, 3D rendering, photorealism, clutter, extra text, logos or watermarks. Landscape 3:2 unless another ratio is requested.",
-    hasSample: true,
-    credit: "參考：橘子腦師 FB 貼文（Nano Banana 3 生成），僅內部參考",
+    desc: "把照片畫成細緻鋼筆線稿配透明水彩：冷壓水彩紙紋理、柔和粉彩、陽光感、大片天空留白，配一行優雅襯線字地名。",
+    goodFor: "街景、建築、店面、旅遊照、咖啡店或有招牌的街角",
+    prompt: "Turn each uploaded photograph into its own independent premium design poster, output separately in the original upload order without collages. Use a strict 3:4 portrait canvas divided into two equal horizontal sections, each occupying exactly 50% of the height. TOP HALF: faithfully preserve the original photograph, including subject identity, structure, proportions, materials, natural light, shadows and original colour mood. Apply only subtle editorial colour grading. Naturally extend the surrounding environment if needed, but never stretch, distort, replace or alter the subject. No text in the top half. BOTTOM HALF: repaint the same scene as a delicate hand-drawn watercolor and fine-ink architectural travel illustration. Keep the real composition, buildings, rooflines, windows, signs, street furniture, plants, bicycles, power lines and any recognisable landmark so it is instantly the same place, but simplify clutter and remove cars, crowds and distracting details. Use fine, slightly imperfect ink outlines with gentle translucent watercolor washes, soft wet edges and visible textured cold-press paper. Keep a soft, sunlit, low-contrast pastel palette built around pale sky blue #DCE9F2, warm cream #F6EFE2, terracotta brick red #D6947A and soft olive green #9FB18C, adjusted to the photo's own colours. Leave generous open sky or negative space in the upper part of the painting, and let the edges of the painting fade softly into the white paper like a vignette. If text is suitable, integrate a refined editorial serif title (Noto Serif TC style) into the open sky: the place or city name in large Traditional Chinese characters with the English name smaller beside it, and one small subtitle line such as region · country. Mood: calm, nostalgic, airy, premium travel poster or postcard. Avoid saturated colours, thick cartoon outlines, anime, digital gradients, 3D rendering, photorealism in the bottom half, heavy shadows, clutter, extra text, logos, watermarks, dividers, borders, arrows or Before/After labels. Output one independent poster per photograph.",
+    hasSample: false,
+    samples: ["art"],
+    styleRef: "風格參考圖：橘子腦師 FB 貼文（Nano Banana 3），僅內部參考；之後換成我們自己跑的範例",
   },
 ];
 
