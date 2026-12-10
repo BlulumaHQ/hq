@@ -1,0 +1,12 @@
+repo: BlulumaHQ/hq
+commit: c8810d6d022db83d1bf9d41e8e50ff68769043be
+tree: 4cd5fa3cbb6502216a25c8654f1e26e17f974505
+commit_time: 2026-12-09T23:28:18-07:00
+recorded_utc: 2026-12-10T06:28:34Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/48487615096
+message: 團隊: AI 夥伴 panel (members + inbox + Muse mail report); 產品: Venture Factory
+files:
+   src/components/AiPartnersPanel.tsx | 118 +++++++++++++++++++++++++++++++++++++
+   src/data/product-lineup.ts         |   8 +++
+   src/routes/team.tsx                |   2 +
+   3 files changed, 128 insertions(+)
