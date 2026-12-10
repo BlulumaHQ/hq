@@ -1,0 +1,10 @@
+repo: BlulumaHQ/hq
+commit: 803894621d7c23d7f0d9269459d8b5f4effdb593
+tree: e2365798b60345c079dd1cbafd7939165450748e
+commit_time: 2026-12-09T23:48:32-07:00
+recorded_utc: 2026-12-10T06:48:44Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/48490368988
+message: 產品卡: landing page 按鈕移到標題下方整排，名字不再被擠成直排；簡介最多兩行
+files:
+   src/routes/products.tsx | 11 ++++-------
+   1 file changed, 4 insertions(+), 7 deletions(-)
