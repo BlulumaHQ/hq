@@ -2,7 +2,7 @@
 // each with its track (A 全自動 / B 先養 / 之後 / 現有) and status. Data: pcc_ventures (300 rows).
 // Work on them is tracked as pcc_tasks under project 'venture-studio'. Rules: sony-knowledge-base/projects/venture-factory.md
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
@@ -47,6 +47,12 @@ const match = (v: VentureRow, f: Filter) => f === "all" || (f === "batch" ? v.st
 export function VentureBoard() {
   const q = useVentures();
   const [filter, setFilter] = useState<Filter>("batch");
+  const loaded = Boolean(q.data?.length);
+  useEffect(() => {
+    if (loaded && typeof window !== "undefined" && window.location.hash === "#venture") {
+      requestAnimationFrame(() => document.getElementById("venture")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
+  }, [loaded]);
   if (q.error || !q.data?.length) return null;
   const all = q.data;
   const count = (f: Filter) => all.filter((v) => match(v, f)).length;

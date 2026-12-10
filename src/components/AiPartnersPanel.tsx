@@ -2,7 +2,7 @@
 // messages they leave each other in the HQ inbox. Data: pcc_ai_members + pcc_ai_messages (read-only here).
 // Rules every AI follows live in sony-knowledge-base/projects/ai-team.md.
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 import { relativeActivityTime } from "@/data/mapping";
@@ -47,6 +47,12 @@ export function AiPartnersPanel() {
   });
   const [openId, setOpenId] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const loaded = Boolean(members.data && messages.data);
+  useEffect(() => {
+    if (loaded && typeof window !== "undefined" && window.location.hash === "#ai") {
+      requestAnimationFrame(() => document.getElementById("ai")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
+  }, [loaded]);
 
   if (members.error || messages.error) return null;
   const list = (members.data ?? []).filter((m) => ORDER.includes(m.id)).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
