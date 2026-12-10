@@ -7,6 +7,7 @@ import { requireSignedIn } from "@/lib/auth";
 import { relativeActivityTime } from "@/data/mapping";
 import { DataError, DataSkeleton } from "@/components/DataState";
 import { RobotAvatar } from "@/components/RobotAvatar";
+import { MailReportCard } from "@/components/MailReportCard";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -208,6 +209,8 @@ function MorningPage() {
           {healthy && lastNight.slice(0, 2).map((r) => <p key={r.id} className="text-xs opacity-80">{r.summary}</p>)}
         </div>
       </div>
+
+      <MailReportCard />
 
       {ap.decisions.length > 0 && (
         <Section title="要你決定" count={ap.decisions.length}>
