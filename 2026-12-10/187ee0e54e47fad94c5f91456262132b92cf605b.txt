@@ -1,0 +1,14 @@
+repo: BlulumaHQ/hq
+commit: 187ee0e54e47fad94c5f91456262132b92cf605b
+tree: cc41735f01e654da3355b50ef309b78b78ce305f
+commit_time: 2026-12-10T00:17:48-07:00
+recorded_utc: 2026-12-10T07:18:01Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/48494435398
+message: Venture Factory 300 商機看板（產品頁最上方）+ 今日頁兩個捷徑（300 商機、AI 夥伴）
+files:
+   src/components/AiPartnersPanel.tsx |   2 +-
+   src/components/HomeShortcuts.tsx   |  39 ++++++++++++++
+   src/components/VentureBoard.tsx    | 103 +++++++++++++++++++++++++++++++++++++
+   src/routes/index.tsx               |   3 ++
+   src/routes/products.tsx            |   3 ++
+   5 files changed, 149 insertions(+), 1 deletion(-)
