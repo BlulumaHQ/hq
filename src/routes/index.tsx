@@ -8,6 +8,7 @@ import { DataError, DataSkeleton } from "@/components/DataState";
 import { RobotAvatar } from "@/components/RobotAvatar";
 import { NotesBox } from "@/components/NotesBox";
 import { OfficeStrip } from "@/components/OfficeStrip";
+import { HomeShortcuts } from "@/components/HomeShortcuts";
 import { relativeActivityTime } from "@/data/mapping";
 import { dueTone, matchesFilter, sortTasks, vancouverDate, type TableTask } from "@/data/tasks";
 import { cn } from "@/lib/utils";
@@ -111,6 +112,8 @@ function TodayPage() {
         </Link>
         <OfficeStrip agents={store.getAgents()} departments={store.getDepartments()} />
       </div>
+
+      <HomeShortcuts />
 
       <section className="rounded-[20px] bg-ink p-5 text-ink-foreground sm:p-6">
         <div className="flex items-center gap-3">

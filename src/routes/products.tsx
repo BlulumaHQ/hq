@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { VentureBoard } from "@/components/VentureBoard";
 import { useState } from "react";
 import { ExternalLink, Rocket } from "lucide-react";
 import { toast } from "sonner";
@@ -373,6 +374,8 @@ function ProductsPage() {
         </div>
         <SignalLegend />
       </header>
+
+      <VentureBoard />
 
       <IconWall items={list} />
 

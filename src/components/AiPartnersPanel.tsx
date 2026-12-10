@@ -56,7 +56,7 @@ export function AiPartnersPanel() {
   const unread = (id: string) => msgs.filter((m) => (m.to_ai === id || m.to_ai === "all") && (m.status === "new" || m.status === "delivered")).length;
 
   return (
-    <section className="panel p-4 sm:p-5" aria-label="AI 夥伴">
+    <section id="ai" className="panel scroll-mt-24 p-4 sm:p-5" aria-label="AI 夥伴">
       <h2 className="font-semibold">AI 夥伴</h2>
       <p className="mt-0.5 text-sm text-muted-foreground">5 個 AI 共用同一份任務清單和信箱。一件事只有一個 AI 負責，需要別人幫忙就互相寫信，只有花錢、開帳號、金鑰和重大決策才找你。</p>
 
