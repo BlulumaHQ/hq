@@ -1,0 +1,12 @@
+repo: BlulumaHQ/hq
+commit: e7033b3cc082a18356f1e57155a0604bda7e4367
+tree: 6392ed53695dbd9ed1291915e1fa680aed6b3a9f
+commit_time: 2026-12-10T13:41:18-07:00
+recorded_utc: 2026-12-10T20:41:37Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/48642828347
+message: 公司頁加開業總表（pcc_launch：正式／培養區／客戶 × 7 關）
+files:
+   src/components/LaunchBoard.tsx | 151 +++++++++++++++++++++++++++++++++++++++++
+   src/data/launch.ts             |  87 ++++++++++++++++++++++++
+   src/routes/companies.tsx       |   3 +
+   3 files changed, 241 insertions(+)
