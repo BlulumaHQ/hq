@@ -122,9 +122,9 @@ function LandingLink({
       {compact ? (
         "網站"
       ) : (
-        <span className="flex flex-col items-start leading-tight">
+        <span className="flex min-w-0 items-baseline gap-2">
           <span>Landing page</span>
-          <span className="max-w-[11rem] truncate text-[11px] font-normal opacity-80">{host}</span>
+          <span className="min-w-0 truncate text-xs font-normal opacity-80">{host}</span>
         </span>
       )}
     </a>
@@ -258,13 +258,10 @@ function ProductCard({
         <SignalDot s={s} className="mt-2" />
         <div className="min-w-0 flex-1">
           <p className="text-lg font-bold leading-snug">{p.name}</p>
-          <p className="text-sm text-muted-foreground">{p.pitch}</p>
+          <p className="line-clamp-2 text-sm text-muted-foreground">{p.pitch}</p>
         </div>
-        {p.url && <LandingLink url={p.url} name={p.name} className="hidden sm:inline-flex" />}
       </div>
-      {p.url && (
-        <LandingLink url={p.url} name={p.name} className="w-full justify-center sm:hidden" />
-      )}
+      {p.url && <LandingLink url={p.url} name={p.name} className="w-full justify-center" />}
       <div className="flex flex-wrap gap-1.5">
         {p.companies.map((c) => (
           <CompanyChip key={c} id={c} />
