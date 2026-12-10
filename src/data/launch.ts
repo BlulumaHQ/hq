@@ -26,6 +26,10 @@ export interface LaunchRow {
   st6: LaunchStatus;
   st7: LaunchStatus;
   notes: Record<string, string> | null;
+  /** Brand whose social accounts promote this row. */
+  brand: string | null;
+  /** Sub-brand proposed by 開業檢查員, waiting for Sony. */
+  brand_proposed: string | null;
   next_step: string | null;
   owner: string | null;
   sort: number | null;
@@ -63,6 +67,16 @@ export function needSony(rows: LaunchRow[]) {
         : [],
     ),
   );
+}
+
+/** Pure: proposed sub-brands with the products waiting for each, for the 「等你批准」 strip. */
+export function proposals(rows: LaunchRow[]) {
+  const m = new Map<string, string[]>();
+  for (const r of rows) {
+    if (!r.brand_proposed) continue;
+    m.set(r.brand_proposed, [...(m.get(r.brand_proposed) ?? []), r.name]);
+  }
+  return [...m.entries()].map(([brand, names]) => ({ brand, names }));
 }
 
 async function load() {

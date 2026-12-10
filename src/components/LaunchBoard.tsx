@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   needSony,
+  proposals,
   progress,
   SOP_URL,
   STAGES,
@@ -18,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 const TIERS: { id: Tier; label: string }[] = [
   { id: "pro", label: "正式公司 · 你親自回覆粉絲" },
-  { id: "grow", label: "培養區 · 同樣全套，AI 全自動（你偶爾 po 文）" },
+  { id: "grow", label: "培養區 · AI 全自動，社群跟所屬品牌走（你偶爾 po 文）" },
   { id: "client", label: "付費客戶 · 只做付費範圍" },
 ];
 
@@ -29,6 +30,7 @@ export function LaunchBoard() {
   if (!q.data) return null;
   const rows = q.data;
   const waiting = needSony(rows);
+  const props = proposals(rows);
   const blocked = rows.reduce(
     (n, r) => n + STAGES.filter((_, i) => stageStatus(r, i) === "blocked").length,
     0,
@@ -67,6 +69,22 @@ export function LaunchBoard() {
         </div>
       )}
 
+      {props.length > 0 && (
+        <div className="rounded-xl bg-muted p-3 text-sm">
+          <p className="font-semibold">子品牌提案（等你批准；批准前先用目前的品牌推）</p>
+          <ul className="mt-1 space-y-1">
+            {props.map((p) => (
+              <li key={p.brand}>
+                <span className="font-semibold">{p.brand}</span>
+                <span className="text-muted-foreground">
+                  ：{p.names.length} 個產品 · {p.names.join("、")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {TIERS.map((t) => {
         const list = rows.filter((r) => r.tier === t.id);
         if (!list.length) return null;
@@ -95,6 +113,12 @@ export function LaunchBoard() {
                       <tr key={r.id}>
                         <td className="sticky left-0 max-w-[11rem] bg-card pr-2 font-semibold">
                           <span className="block truncate">{r.name}</span>
+                          {r.brand && r.tier !== "pro" && (
+                            <span className="block truncate text-xs font-normal text-muted-foreground">
+                              品牌：{r.brand}
+                              {r.brand_proposed ? ` → 提案 ${r.brand_proposed}` : ""}
+                            </span>
+                          )}
                           {r.next_step && (
                             <span className="block truncate text-xs font-normal text-muted-foreground">
                               下一步：{r.next_step}
