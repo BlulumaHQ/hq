@@ -30,6 +30,8 @@ export interface LaunchRow {
   brand: string | null;
   /** Sub-brand proposed by 開業檢查員, waiting for Sony. */
   brand_proposed: string | null;
+  /** Industry category on apps.bluluma.com (Bluluma Apps products). */
+  category: string | null;
   next_step: string | null;
   owner: string | null;
   sort: number | null;

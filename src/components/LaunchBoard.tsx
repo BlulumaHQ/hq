@@ -71,7 +71,7 @@ export function LaunchBoard() {
 
       {props.length > 0 && (
         <div className="rounded-xl bg-muted p-3 text-sm">
-          <p className="font-semibold">子品牌提案（等你批准；批准前先用目前的品牌推）</p>
+          <p className="font-semibold">子品牌提案（等你批准）</p>
           <ul className="mt-1 space-y-1">
             {props.map((p) => (
               <li key={p.brand}>
@@ -116,6 +116,7 @@ export function LaunchBoard() {
                           {r.brand && r.tier !== "pro" && (
                             <span className="block truncate text-xs font-normal text-muted-foreground">
                               品牌：{r.brand}
+                              {r.category ? ` · ${r.category}` : ""}
                               {r.brand_proposed ? ` → 提案 ${r.brand_proposed}` : ""}
                             </span>
                           )}
