@@ -1,0 +1,11 @@
+repo: BlulumaHQ/hq
+commit: fdbc21d64ca6ced10c66b617a4363a2f1eaa1b18
+tree: 0323a58c6a2e190debc1ea798c82d2385f310300
+commit_time: 2026-12-10T14:46:26-07:00
+recorded_utc: 2026-12-10T21:46:39Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/48655117150
+message: 今日頁頂部加額度模式條：正常／省電，列出被看門狗暫停的排程（pcc_meta credit_mode，沒資料不顯示）
+files:
+   src/components/CreditModeBanner.tsx | 48 +++++++++++++++++++++++++++++++++++++
+   src/routes/index.tsx                |  2 ++
+   2 files changed, 50 insertions(+)
