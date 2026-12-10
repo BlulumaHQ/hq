@@ -1,0 +1,11 @@
+repo: BlulumaHQ/hq
+commit: cb372cf3e1e165ed1b4f7c89aac6a9fab80ccfcd
+tree: 1bcf0be744fc87a2c71f689e13ddfeb2da94f858
+commit_time: 2026-12-10T14:45:52-07:00
+recorded_utc: 2026-12-10T21:46:04Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/48655013117
+message: 晨報：加「個人信箱日報」卡（Muse 最新一則，沒有資料不顯示，可展開）
+files:
+   src/components/MailReportCard.tsx | 49 +++++++++++++++++++++++++++++++++++++++
+   src/routes/morning.tsx            |  3 +++
+   2 files changed, 52 insertions(+)
