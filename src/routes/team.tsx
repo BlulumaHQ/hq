@@ -8,6 +8,7 @@ import { DataError, DataSkeleton } from "@/components/DataState";
 import { RobotAvatar } from "@/components/RobotAvatar";
 import { deskTitle } from "@/components/AgentOffice";
 import { InteractiveOffice } from "@/components/InteractiveOffice";
+import { AiPartnersPanel } from "@/components/AiPartnersPanel";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -189,6 +190,7 @@ function TeamPage() {
         </p>
       </div>
       <InteractiveOffice runsFor={(id) => runsFor(id)} departments={departments} agents={agents} lastRunOf={lastRun} />
+      <AiPartnersPanel />
       <EscalationPanel rules={store.getEscalation()} />
       {departments.map((d) => {
         const members = agents.filter((a) => a.department_id === d.id);

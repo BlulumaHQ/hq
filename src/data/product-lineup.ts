@@ -90,6 +90,14 @@ export const LINEUP: LineupProduct[] = [
 
   // ── 開發中 ──
   {
+    id: "venture-factory",
+    name: "Venture Factory — 300 商機孵化",
+    companies: ["bluluma"],
+    stage: "building",
+    pitch: "AI 自動孵化 300 個商機：7 個主題群、A 組全自動上架、B 組先養社群和名單，等你開門",
+    projectId: "venture-studio",
+  },
+  {
     id: "housvis",
     name: "Housvis 地產經紀 AI 助理",
     companies: ["bluluma"],
