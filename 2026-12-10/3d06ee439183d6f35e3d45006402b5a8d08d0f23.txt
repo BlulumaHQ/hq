@@ -1,0 +1,11 @@
+repo: BlulumaHQ/hq
+commit: 3d06ee439183d6f35e3d45006402b5a8d08d0f23
+tree: f7c629ef8de8fe154b61eb42e9e5e043adfc0f1f
+commit_time: 2026-12-10T14:18:48-07:00
+recorded_utc: 2026-12-10T21:19:01Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/48649927781
+message: 開業總表：顯示 Bluluma Apps 產業分類
+files:
+   src/components/LaunchBoard.tsx | 3 ++-
+   src/data/launch.ts             | 2 ++
+   2 files changed, 4 insertions(+), 1 deletion(-)
