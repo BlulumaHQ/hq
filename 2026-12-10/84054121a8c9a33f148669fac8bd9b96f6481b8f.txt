@@ -1,0 +1,11 @@
+repo: BlulumaHQ/hq
+commit: 84054121a8c9a33f148669fac8bd9b96f6481b8f
+tree: 374cf09789c605f672327febf5f988f846e17ce7
+commit_time: 2026-12-10T00:21:48-07:00
+recorded_utc: 2026-12-10T07:22:01Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/48494996958
+message: HQ: #ai / #venture 連結載入後自動捲到該區
+files:
+   src/components/AiPartnersPanel.tsx | 8 +++++++-
+   src/components/VentureBoard.tsx    | 8 +++++++-
+   2 files changed, 14 insertions(+), 2 deletions(-)
