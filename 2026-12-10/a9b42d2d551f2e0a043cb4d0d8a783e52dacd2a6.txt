@@ -1,0 +1,13 @@
+repo: BlulumaHQ/hq
+commit: a9b42d2d551f2e0a043cb4d0d8a783e52dacd2a6
+tree: 39e0d733bfdf168573adb093afc90f976a7c5b7f
+commit_time: 2026-12-10T00:30:21-07:00
+recorded_utc: 2026-12-10T07:30:34Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/48496218150
+message: 監控頁：App 監控（在線、錯誤、今天/7天/註冊、客服）
+files:
+   src/components/AppMonitorPanel.tsx | 141 +++++++++++++++++++++++++++++++++++++
+   src/components/MembersPanel.tsx    |   2 +-
+   src/lib/members-server.ts          |  15 ++++
+   src/routes/monitor.tsx             |   5 +-
+   4 files changed, 161 insertions(+), 2 deletions(-)
