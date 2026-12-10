@@ -16,6 +16,8 @@ function readSecret(name: string): string | undefined {
 
 export type MembersAction =
   | { kind: "overview" }
+  | { kind: "errors"; app?: string }
+  | { kind: "error_resolve"; id: number }
   | { kind: "members"; app: string }
   | { kind: "grant"; email: string; app: string; plan: "lifetime" | "trial"; days?: number; note?: string }
   | { kind: "revoke"; account_id: string; app: string }
@@ -82,6 +84,19 @@ export async function runMembers(token: string, a: MembersAction): Promise<unkno
           returning: (act.data ?? []).filter((r) => r.app === app.id && r.days_active >= 2).length,
         };
       });
+    }
+    case "errors": {
+      let q = db.from("hub_errors").select("id,app,kind,message,url,ua,count,first_seen,last_seen,resolved_at")
+        .is("resolved_at", null).order("last_seen", { ascending: false }).limit(100);
+      if (a.app) q = q.eq("app", clean(a.app, 40));
+      const { data, error } = await q;
+      if (error) return [];
+      return data ?? [];
+    }
+    case "error_resolve": {
+      const { error } = await db.from("hub_errors").update({ resolved_at: new Date().toISOString() }).eq("id", Number(a.id));
+      if (error) throw error;
+      return { ok: true };
     }
     case "members": {
       const app = clean(a.app, 40);

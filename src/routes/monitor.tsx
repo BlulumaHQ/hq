@@ -17,6 +17,7 @@ import {
   type MonitorRow,
   type RunRow,
 } from "@/data/monitor-store";
+import { AppMonitorPanel } from "@/components/AppMonitorPanel";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/monitor")({
@@ -499,7 +500,7 @@ function MonitorPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">監控</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          網站在不在線、網域到期、Google 收錄、自動同步和排程。紅燈推播到手機，黃燈寄信，綠燈不打擾你。
+          App 和網站在不在線、App 錯誤和用量、網域到期、Google 收錄、自動同步和排程。紅燈推播到手機，黃燈寄信，綠燈不打擾你。
         </p>
       </div>
 
@@ -528,6 +529,8 @@ function MonitorPage() {
           {mon.runNow.isPending ? "檢查中…" : "立即檢查"}
         </button>
       </div>
+
+      <AppMonitorPanel sites={sites} />
 
       {totalAlerts > 0 && (
         <section>

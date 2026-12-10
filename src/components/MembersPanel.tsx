@@ -13,7 +13,7 @@ type Pending = { email: string; app: string; plan: string; expires_at: string | 
 type Thread = { user_id: string; app: string; status: string; last_at: string; last_sender: string; admin_unread: number; email: string | null };
 type Msg = { id: string; sender: string; body: string; created_at: string };
 
-async function call<T>(action: Record<string, unknown>): Promise<T> {
+export async function call<T>(action: Record<string, unknown>): Promise<T> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error("請重新登入");
