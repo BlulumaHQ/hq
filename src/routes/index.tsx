@@ -9,6 +9,7 @@ import { RobotAvatar } from "@/components/RobotAvatar";
 import { NotesBox } from "@/components/NotesBox";
 import { OfficeStrip } from "@/components/OfficeStrip";
 import { HomeShortcuts } from "@/components/HomeShortcuts";
+import { CreditModeBanner } from "@/components/CreditModeBanner";
 import { relativeActivityTime } from "@/data/mapping";
 import { dueTone, matchesFilter, sortTasks, vancouverDate, type TableTask } from "@/data/tasks";
 import { cn } from "@/lib/utils";
@@ -92,6 +93,7 @@ function TodayPage() {
 
   return (
     <div className="space-y-5">
+      <CreditModeBanner />
       <div>
         <p className="text-sm text-muted-foreground">{dateLabel}</p>
         <h1 className="mt-0.5 text-2xl font-bold tracking-tight md:text-3xl">{greeting}，Sony</h1>
