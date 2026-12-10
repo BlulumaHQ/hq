@@ -7,6 +7,7 @@ import { LINEUP } from "@/data/product-lineup";
 import { COMPANIES, SIGNAL, trendSignal, worst, type Company, type Signal } from "@/lib/companies";
 import { ColourCard, SignalDot, SignalLegend, TodoList } from "@/components/hq3";
 import { DataError, DataSkeleton } from "@/components/DataState";
+import { LaunchBoard } from "@/components/LaunchBoard";
 import { MASK, RevealButton } from "@/components/ui-bits";
 import type { Project } from "@/data/types";
 import { cn } from "@/lib/utils";
@@ -121,6 +122,8 @@ function CompaniesPage() {
       </header>
       <SignalLegend />
       {biz.error && <p className="text-sm text-sig-red">週報數字讀不到：{biz.error.message}</p>}
+
+      <LaunchBoard />
 
       <div className="space-y-4">
         {COMPANIES.map((c) => {
