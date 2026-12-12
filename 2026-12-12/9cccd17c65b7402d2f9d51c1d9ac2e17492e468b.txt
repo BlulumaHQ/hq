@@ -1,0 +1,10 @@
+repo: BlulumaHQ/hq
+commit: 9cccd17c65b7402d2f9d51c1d9ac2e17492e468b
+tree: 190cf3894e6aa41c131414a28f68aead11e19c34
+commit_time: 2026-12-12T09:49:19-07:00
+recorded_utc: 2026-12-12T16:49:31Z
+run: https://github.com/BlulumaHQ/hq/actions/runs/48999896260
+message: 工具頁加「業務」：見客前看一下（該講 vs 不該講）連到 Claude Doc
+files:
+   src/lib/tools.ts | 1 +
+   1 file changed, 1 insertion(+)
